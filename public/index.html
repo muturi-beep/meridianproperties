@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Meridian Properties — Find Your Next Home in Nairobi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink:#0c0f18;--ink-2:#131722;--ink-3:#1a2030;--ink-4:#222840;
+    --copper:#b8834a;--copper-l:#d4a46a;--copper-dim:rgba(184,131,74,.14);
+    --white:#ffffff;--t1:#edf0f8;--t2:#7a83a0;--t3:#3a4260;
+    --border:rgba(255,255,255,.06);--border-2:rgba(255,255,255,.10);
+    --green:#3ecf8e;--green-bg:rgba(62,207,142,.12);
+    --amber:#f5a623;--amber-bg:rgba(245,166,35,.12);
+    --red:#f06060;--red-bg:rgba(240,96,96,.12);
+    --blue:#4a9ef5;--blue-bg:rgba(74,158,245,.12);
+    --harbor:#2eb8c5;--metro:#8b8ff5;--sunset:#f07040;
+    --downtown:#4a9ef5;--river:#48c78e;--greenwood:#78c44a;
+    --r:16px;--rs:9px;--shadow:0 24px 64px rgba(0,0,0,.5);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Outfit',sans-serif;background:var(--ink);color:var(--t1);min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.014) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.014) 1px,transparent 1px);background-size:42px 42px;pointer-events:none;z-index:0}
+  a{color:inherit}
+  img,svg{display:block;max-width:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  @media(max-width:640px){.wrap{padding:0 20px}}
+  .eyebrow{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--copper-l)}
+  h1,h2,h3{font-family:'Cormorant Garamond',serif;color:var(--white);letter-spacing:-.01em}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:var(--rs);font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .18s;font-family:'Outfit',sans-serif;border:1px solid transparent;white-space:nowrap}
+  .btn.primary{background:linear-gradient(135deg,var(--copper),var(--copper-l));color:var(--ink)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(184,131,74,.35)}
+  .btn.ghost{border-color:var(--border-2);color:var(--t1);background:rgba(255,255,255,.02)}
+  .btn.ghost:hover{border-color:var(--copper-dim);background:var(--copper-dim);color:var(--copper-l)}
+
+  /* ══ NAV ══ */
+  .nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);background:rgba(12,15,24,.72);border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .emblem{width:36px;height:36px;background:linear-gradient(135deg,var(--copper),var(--copper-l));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .emblem svg{width:19px;height:19px}
+  .brand-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--white);line-height:1.1}
+  .brand-sub{font-size:8.5px;color:var(--t3);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+  .nav-links{display:flex;align-items:center;gap:30px}
+  .nav-links a{font-size:13px;color:var(--t2);text-decoration:none;transition:color .15s}
+  .nav-links a:hover{color:var(--t1)}
+  .nav-cta{display:flex;align-items:center;gap:10px}
+  .nav-burger{display:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--border-2);background:transparent;color:var(--t1);align-items:center;justify-content:center;cursor:pointer}
+  @media(max-width:900px){.nav-links{display:none}.nav-burger{display:flex}}
+
+  /* ══ HERO ══ */
+  .hero{position:relative;padding:76px 0 60px;overflow:hidden}
+  .hero::after{content:'';position:absolute;top:-220px;right:-180px;width:640px;height:640px;background:radial-gradient(circle,rgba(184,131,74,.10) 0%,transparent 70%);pointer-events:none}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;position:relative;z-index:1}
+  @media(max-width:980px){.hero-grid{grid-template-columns:1fr}}
+  .hero h1{font-size:52px;line-height:1.05;font-weight:700;margin:16px 0 20px}
+  .hero h1 em{color:var(--copper-l);font-style:italic}
+  @media(max-width:640px){.hero h1{font-size:38px}}
+  .hero-sub{font-size:15.5px;color:var(--t2);line-height:1.65;max-width:480px;margin-bottom:30px}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .hero-signin{font-size:12.5px;color:var(--t3)}
+  .hero-signin a{color:var(--copper-l);text-decoration:none;font-weight:500}
+  .hero-signin a:hover{text-decoration:underline}
+
+  .skyline-box{position:relative;display:flex;align-items:flex-end;justify-content:center}
+  .skyline-glow{position:absolute;inset:-40px;background:radial-gradient(ellipse at 50% 70%,rgba(184,131,74,.14) 0%,transparent 65%);pointer-events:none}
+  .skyline-box svg{position:relative;width:100%;max-width:460px;filter:drop-shadow(0 30px 50px rgba(0,0,0,.5))}
+  .bld{transition:transform .4s ease}
+  .bld:hover{transform:translateY(-6px)}
+  @media(prefers-reduced-motion:reduce){.bld{transition:none}.bld:hover{transform:none}}
+
+  /* ══ STATS STRIP ══ */
+  .stats{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--ink-2)}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);padding:26px 0}
+  .stat{text-align:center;padding:0 14px;border-right:1px solid var(--border)}
+  .stat:last-child{border-right:none}
+  .stat-v{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:700;color:var(--copper-l);letter-spacing:-.02em}
+  .stat-l{font-size:10.5px;color:var(--t2);margin-top:5px;letter-spacing:.03em}
+  @media(max-width:760px){.stats-row{grid-template-columns:repeat(2,1fr);row-gap:20px}.stat{border-right:none;border-bottom:1px solid var(--border);padding-bottom:16px}.stat:nth-child(2n){border-right:none}}
+
+  /* ══ SECTION SCAFFOLD ══ */
+  section{padding:88px 0}
+  .sec-head{max-width:640px;margin:0 auto 46px;text-align:center}
+  .sec-head h2{font-size:34px;margin-top:12px}
+  .sec-head p{color:var(--t2);font-size:14.5px;margin-top:12px;line-height:1.6}
+
+  /* ══ PROPERTIES ══ */
+  .prop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:980px){.prop-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:680px){.prop-grid{grid-template-columns:1fr}}
+  .pcard{background:var(--ink-2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:all .25s}
+  .pcard:hover{transform:translateY(-4px);border-color:var(--border-2);box-shadow:var(--shadow)}
+  .pcard-visual{position:relative;height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .pcard-visual::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px)}
+  .pcard-visual svg{position:relative;width:78px;height:78px;opacity:.92}
+  .pcard-emoji{position:absolute;top:12px;left:14px;font-size:20px;background:rgba(12,15,24,.35);border-radius:8px;padding:4px 8px;backdrop-filter:blur(4px)}
+  .pcard-body{padding:20px 22px 22px}
+  .pcard-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--white)}
+  .pcard-loc{font-size:11.5px;color:var(--t2);margin-top:3px;display:flex;align-items:center;gap:5px}
+  .pcard-loc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+  .pcard-desc{font-size:12.8px;color:var(--t2);line-height:1.55;margin:12px 0 16px}
+  .pcard-actions{display:flex;gap:8px}
+  .pcard-btn{flex:1;text-align:center;padding:9px;border-radius:7px;font-size:12px;font-weight:600;text-decoration:none;transition:all .15s;border:1px solid var(--border-2);color:var(--t1)}
+  .pcard-btn:hover{background:var(--copper-dim);border-color:var(--copper-dim);color:var(--copper-l)}
+  .pcard-btn.solid{background:var(--copper-dim);color:var(--copper-l);border-color:transparent}
+
+  /* ══ WHY MERIDIAN ══ */
+  .why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  @media(max-width:980px){.why-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.why-grid{grid-template-columns:1fr}}
+  .wcard{background:var(--ink-2);border:1px solid var(--border);border-radius:var(--r);padding:26px 22px;transition:all .2s}
+  .wcard:hover{border-color:var(--border-2);transform:translateY(-3px)}
+  .wcard-ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .wcard-ico svg{width:22px;height:22px}
+  .wcard h3{font-size:16.5px;font-weight:700;margin-bottom:9px}
+  .wcard p{font-size:12.8px;color:var(--t2);line-height:1.6}
+
+  /* ══ HOW IT WORKS ══ */
+  .steps{position:relative}
+  .steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+  @media(max-width:900px){.steps-row{grid-template-columns:repeat(2,1fr);row-gap:34px}}
+  @media(max-width:560px){.steps-row{grid-template-columns:1fr}}
+  .step{padding:0 20px;position:relative}
+  .step-num{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:700;color:transparent;-webkit-text-stroke:1.4px var(--copper-dim);line-height:1;margin-bottom:14px}
+  .step h3{font-size:16px;margin-bottom:8px}
+  .step p{font-size:12.8px;color:var(--t2);line-height:1.6}
+  .step-line{position:absolute;top:22px;left:calc(50% + 30px);right:calc(-50% + 30px);height:1px;background:linear-gradient(90deg,var(--copper-dim),transparent)}
+  @media(max-width:900px){.step-line{display:none}}
+
+  /* ══ CONTACT ══ */
+  .contact-panel{background:var(--ink-2);border:1px solid var(--border);border-radius:20px;padding:44px;display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;position:relative;overflow:hidden}
+  .contact-panel::after{content:'';position:absolute;bottom:-160px;left:-120px;width:420px;height:420px;background:radial-gradient(circle,rgba(62,207,142,.06) 0%,transparent 70%);pointer-events:none}
+  @media(max-width:860px){.contact-panel{grid-template-columns:1fr;padding:30px}}
+  .contact-left h2{font-size:28px;margin-bottom:14px}
+  .contact-left p{color:var(--t2);font-size:13.5px;line-height:1.65;margin-bottom:22px}
+  .contact-point{display:flex;gap:11px;align-items:flex-start;margin-bottom:16px;font-size:12.8px;color:var(--t2)}
+  .contact-point svg{width:17px;height:17px;flex-shrink:0;margin-top:1px;color:var(--copper-l)}
+  .cfld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .cfld label{font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+  .cfld input,.cfld select,.cfld textarea{background:var(--ink-3);border:1px solid var(--border);border-radius:var(--rs);padding:11px 13px;font-size:13px;color:var(--t1);font-family:'Outfit',sans-serif;outline:none;transition:border-color .2s;appearance:none;width:100%;resize:vertical}
+  .cfld input:focus,.cfld select:focus,.cfld textarea:focus{border-color:var(--copper)}
+  .cfld input::placeholder,.cfld textarea::placeholder{color:var(--t3)}
+  .crow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.crow{grid-template-columns:1fr}}
+  .csubmit{width:100%;padding:13px;background:linear-gradient(135deg,var(--copper),var(--copper-l));color:var(--ink);border:none;border-radius:var(--rs);font-size:13.5px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;margin-top:4px;transition:opacity .2s}
+  .csubmit:hover{opacity:.9}
+  #contactSuccess{display:none;text-align:center;padding:30px 10px}
+  #contactSuccess .cs-ico{font-size:40px;margin-bottom:14px}
+  #contactSuccess h3{font-size:19px;margin-bottom:8px}
+  #contactSuccess p{color:var(--t2);font-size:13px}
+
+  /* ══ FOOTER ══ */
+  footer{border-top:1px solid var(--border);padding:46px 0 26px}
+  .foot-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:30px;margin-bottom:34px}
+  .foot-brand-sub{font-size:12.5px;color:var(--t2);max-width:280px;line-height:1.6;margin-top:12px}
+  .foot-cols{display:flex;gap:56px;flex-wrap:wrap}
+  .foot-col h4{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:14px;font-weight:600}
+  .foot-col a{display:block;font-size:13px;color:var(--t2);text-decoration:none;margin-bottom:10px;transition:color .15s}
+  .foot-col a:hover{color:var(--copper-l)}
+  .dash-footer{padding-top:22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--t3);flex-wrap:wrap;gap:8px}
+  .dash-footer a{color:var(--t3);text-decoration:none;transition:color .15s}
+  .dash-footer a:hover{color:var(--copper-l)}
+  .dash-footer strong{color:var(--copper);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ════ NAV ════ -->
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <div class="emblem">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M10 2L18 6.5V13.5L10 18L2 13.5V6.5Z" stroke="#0c0f18" stroke-width="1.5"/>
+          <path d="M10 5.5L15 8.5V12.5L10 15.5L5 12.5V8.5Z" fill="#0c0f18" opacity=".35"/>
+        </svg>
+      </div>
+      <div><div class="brand-name">Meridian<br>Properties</div></div>
+    </a>
+    <div class="nav-links">
+      <a href="#properties">Properties</a>
+      <a href="#why">Why Meridian</a>
+      <a href="#how">How It Works</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn ghost" href="auth.html">Sign In</a>
+      <a class="btn primary" href="auth.html">Become a Tenant</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ════ HERO ════ -->
+<div id="top"></div>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Meridian Properties · Nairobi</div>
+      <h1>Where Nairobi<br>comes <em>home.</em></h1>
+      <p class="hero-sub">Six thoughtfully managed residences across the city's most sought-after neighbourhoods — browsed, applied for, paid, and maintained, entirely online.</p>
+      <div class="hero-ctas">
+        <a class="btn primary" href="#properties">Browse Our Properties</a>
+        <a class="btn ghost" href="#contact">Talk to Leasing →</a>
+      </div>
+      <div class="hero-signin">Already renting with us? <a href="auth.html">Sign in to your portal →</a></div>
+    </div>
+
+    <div class="skyline-box">
+      <div class="skyline-glow"></div>
+      <svg viewBox="0 0 480 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Downtown Apartments -->
+        <g class="bld"><rect x="222" y="40" width="80" height="380" rx="3" fill="#4a9ef5" fill-opacity=".85"/>
+          <g fill="#0c0f18" fill-opacity=".25">
+            <rect x="233" y="58" width="10" height="14"/><rect x="252" y="58" width="10" height="14"/><rect x="271" y="58" width="10" height="14"/>
+            <rect x="233" y="86" width="10" height="14"/><rect x="252" y="86" width="10" height="14"/><rect x="271" y="86" width="10" height="14"/>
+            <rect x="233" y="114" width="10" height="14"/><rect x="252" y="114" width="10" height="14"/><rect x="271" y="114" width="10" height="14"/>
+            <rect x="233" y="142" width="10" height="14"/><rect x="252" y="142" width="10" height="14"/><rect x="271" y="142" width="10" height="14"/>
+          </g></g>
+        <!-- Metropolitan Place -->
+        <g class="bld"><rect x="80" y="100" width="70" height="320" rx="3" fill="#8b8ff5" fill-opacity=".85"/>
+          <g fill="#0c0f18" fill-opacity=".25">
+            <rect x="90" y="118" width="9" height="12"/><rect x="107" y="118" width="9" height="12"/><rect x="124" y="118" width="9" height="12"/>
+            <rect x="90" y="144" width="9" height="12"/><rect x="107" y="144" width="9" height="12"/><rect x="124" y="144" width="9" height="12"/>
+            <rect x="90" y="170" width="9" height="12"/><rect x="107" y="170" width="9" height="12"/><rect x="124" y="170" width="9" height="12"/>
+          </g></g>
+        <!-- Greenwood Towers -->
+        <g class="bld"><rect x="385" y="280" width="65" height="140" rx="3" fill="#78c44a" fill-opacity=".85"/>
+          <g fill="#0c0f18" fill-opacity=".25">
+            <rect x="395" y="296" width="9" height="12"/><rect x="411" y="296" width="9" height="12"/><rect x="427" y="296" width="9" height="12"/>
+            <rect x="395" y="320" width="9" height="12"/><rect x="411" y="320" width="9" height="12"/><rect x="427" y="320" width="9" height="12"/>
+          </g></g>
+        <!-- Riverside Residences -->
+        <g class="bld"><rect x="315" y="220" width="60" height="200" rx="3" fill="#48c78e" fill-opacity=".85"/>
+          <g fill="#0c0f18" fill-opacity=".25">
+            <rect x="324" y="236" width="8" height="11"/><rect x="339" y="236" width="8" height="11"/><rect x="354" y="236" width="8" height="11"/>
+            <rect x="324" y="260" width="8" height="11"/><rect x="339" y="260" width="8" height="11"/><rect x="354" y="260" width="8" height="11"/>
+          </g></g>
+        <!-- Harbor View -->
+        <g class="bld"><rect x="10" y="200" width="60" height="220" rx="3" fill="#2eb8c5" fill-opacity=".85"/>
+          <g fill="#0c0f18" fill-opacity=".25">
+            <rect x="19" y="216" width="8" height="11"/><rect x="34" y="216" width="8" height="11"/><rect x="49" y="216" width="8" height="11"/>
+            <rect x="19" y="240" width="8" height="11"/><rect x="34" y="240" width="8" height="11"/><rect x="49" y="240" width="8" height="11"/>
+          </g></g>
+        <!-- Sunset Plaza -->
+        <g class="bld"><rect x="160" y="240" width="55" height="180" rx="3" fill="#f07040" fill-opacity=".85"/>
+          <g fill="#0c0f18" fill-opacity=".25">
+            <rect x="169" y="256" width="8" height="11"/><rect x="184" y="256" width="8" height="11"/><rect x="199" y="256" width="8" height="11"/>
+            <rect x="169" y="280" width="8" height="11"/><rect x="184" y="280" width="8" height="11"/><rect x="199" y="280" width="8" height="11"/>
+          </g></g>
+        <!-- Horizon line -->
+        <rect x="0" y="418" width="480" height="2" fill="url(#horizonGrad)"/>
+        <defs>
+          <linearGradient id="horizonGrad" x1="0" y1="0" x2="480" y2="0">
+            <stop offset="0" stop-color="#b8834a" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#d4a46a"/>
+            <stop offset="1" stop-color="#b8834a" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ════ STATS ════ -->
+<div class="stats">
+  <div class="wrap stats-row">
+    <div class="stat"><div class="stat-v">6</div><div class="stat-l">Curated Residences</div></div>
+    <div class="stat"><div class="stat-v">6</div><div class="stat-l">Nairobi Neighbourhoods</div></div>
+    <div class="stat"><div class="stat-v">24/7</div><div class="stat-l">Digital Tenant Portal</div></div>
+    <div class="stat"><div class="stat-v">M-Pesa · Bank · Card</div><div class="stat-l">Payment Options Accepted</div></div>
+  </div>
+</div>
+
+<!-- ════ PROPERTIES ════ -->
+<section id="properties">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">The Portfolio</div>
+      <h2>Six addresses, one standard of living</h2>
+      <p>Every Meridian residence is professionally managed end-to-end — from your first application to your monthly rent receipt.</p>
+    </div>
+
+    <div class="prop-grid">
+
+      <div class="pcard">
+        <div class="pcard-visual" style="background:linear-gradient(160deg,#2eb8c5,#0c0f18)">
+          <span class="pcard-emoji">⚓</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3"><path d="M4 21h16M6 21V9l6-5 6 5v12M10 21v-6h4v6"/></svg>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-name">Harbor View</div>
+          <div class="pcard-loc"><span class="pcard-loc-dot" style="background:#2eb8c5"></span>Mombasa Road, Nairobi</div>
+          <p class="pcard-desc">Waterside-inspired living with an industrial-chic edge, minutes from the SGR terminus and the airport.</p>
+          <div class="pcard-actions">
+            <a class="pcard-btn" href="harbor.html">Explore Micro-site</a>
+            <a class="pcard-btn solid" href="#contact">Register Interest</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-visual" style="background:linear-gradient(160deg,#8b8ff5,#0c0f18)">
+          <span class="pcard-emoji">🏙</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3"><rect x="4" y="3" width="7" height="18"/><rect x="13" y="8" width="7" height="13"/></svg>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-name">Metropolitan Place</div>
+          <div class="pcard-loc"><span class="pcard-loc-dot" style="background:#8b8ff5"></span>Upper Hill, Nairobi</div>
+          <p class="pcard-desc">Steps from the city's business core — built for tenants who want their commute measured in minutes, not traffic.</p>
+          <div class="pcard-actions">
+            <a class="pcard-btn solid" href="#contact" style="flex:1 1 100%">Register Interest</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-visual" style="background:linear-gradient(160deg,#f07040,#0c0f18)">
+          <span class="pcard-emoji">🌅</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="12" cy="12" r="4"/><path d="M2 20h20M4 16l2-2 2 2M16 16l2-2 2 2"/></svg>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-name">Sunset Plaza</div>
+          <div class="pcard-loc"><span class="pcard-loc-dot" style="background:#f07040"></span>Westlands, Nairobi</div>
+          <p class="pcard-desc">Nairobi's dining, nightlife and shopping right outside your door — for tenants who want the city to come to them.</p>
+          <div class="pcard-actions">
+            <a class="pcard-btn solid" href="#contact" style="flex:1 1 100%">Register Interest</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-visual" style="background:linear-gradient(160deg,#4a9ef5,#0c0f18)">
+          <span class="pcard-emoji">🌆</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3"><rect x="3" y="9" width="6" height="12"/><rect x="10" y="4" width="6" height="17"/><rect x="17" y="12" width="4" height="9"/></svg>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-name">Downtown Apartments</div>
+          <div class="pcard-loc"><span class="pcard-loc-dot" style="background:#4a9ef5"></span>CBD, Nairobi</div>
+          <p class="pcard-desc">For tenants who live at the centre of everything — walk to work, transit, and the whole city in one direction or another.</p>
+          <div class="pcard-actions">
+            <a class="pcard-btn solid" href="#contact" style="flex:1 1 100%">Register Interest</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-visual" style="background:linear-gradient(160deg,#48c78e,#0c0f18)">
+          <span class="pcard-emoji">🌿</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3"><path d="M12 21V10M12 10c0-4-3-7-7-7 0 4 3 7 7 7zm0 0c0-4 3-7 7-7 0 4-3 7-7 7z"/></svg>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-name">Riverside Residences</div>
+          <div class="pcard-loc"><span class="pcard-loc-dot" style="background:#48c78e"></span>Parklands, Nairobi</div>
+          <p class="pcard-desc">Quiet, tree-lined streets just five minutes from the action — a calmer address without giving up the city.</p>
+          <div class="pcard-actions">
+            <a class="pcard-btn solid" href="#contact" style="flex:1 1 100%">Register Interest</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-visual" style="background:linear-gradient(160deg,#78c44a,#0c0f18)">
+          <span class="pcard-emoji">🌲</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3"><path d="M12 2l4 6h-3l4 6h-3l3 5H7l3-5H7l4-6H8z"/><path d="M12 19v3"/></svg>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-name">Greenwood Towers</div>
+          <div class="pcard-loc"><span class="pcard-loc-dot" style="background:#78c44a"></span>Karen, Nairobi</div>
+          <p class="pcard-desc">Spacious family living beneath Karen's forest canopy, for tenants who want room to breathe.</p>
+          <div class="pcard-actions">
+            <a class="pcard-btn solid" href="#contact" style="flex:1 1 100%">Register Interest</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════ WHY MERIDIAN ════ -->
+<section id="why" style="background:var(--ink-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Why Meridian</div>
+      <h2>Renting, without the runaround</h2>
+      <p>Everything you'd normally chase down by phone or in person lives in one account, from day one.</p>
+    </div>
+    <div class="why-grid">
+      <div class="wcard">
+        <div class="wcard-ico" style="background:var(--copper-dim)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#d4a46a" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>
+        </div>
+        <h3>Your Own Tenant Portal</h3>
+        <p>See your unit, lease status and account details anytime, from your phone or laptop — no office visit required.</p>
+      </div>
+      <div class="wcard">
+        <div class="wcard-ico" style="background:var(--green-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 9.5c0-1.4 1.4-2.5 3.5-2.5s3.5 1 3.5 2.5-2 2-3.5 2.5-1 1.5-1 2 1.6 2 3.5 2"/></svg>
+        </div>
+        <h3>Secure Digital Payments</h3>
+        <p>Pay rent by M-Pesa, bank transfer, card, cheque or cash — every payment logged and receipted automatically.</p>
+      </div>
+      <div class="wcard">
+        <div class="wcard-ico" style="background:var(--amber-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.5"><path d="M14.7 6.3a4 4 0 015 5l-6.6 6.6a2 2 0 01-2.8 0l-2.2-2.2a2 2 0 010-2.8l6.6-6.6z"/><path d="M9 15l-4.5 4.5"/></svg>
+        </div>
+        <h3>Maintenance, Handled Fast</h3>
+        <p>Log a repair request in seconds and follow its status until it's resolved — no more chasing a caretaker by phone.</p>
+      </div>
+      <div class="wcard">
+        <div class="wcard-ico" style="background:var(--blue-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4a9ef5" stroke-width="1.5"><path d="M7 3v18M17 3v18M3 8h18M3 16h18"/></svg>
+        </div>
+        <h3>Transparent Leasing</h3>
+        <p>Clear unit records, rent history and lease status — no paperwork chased down by phone or lost in an inbox.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ HOW IT WORKS ════ -->
+<section id="how" class="steps">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">The Process</div>
+      <h2>From browsing to move-in</h2>
+      <p>Four steps, entirely online, start to finish.</p>
+    </div>
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Browse</h3>
+        <p>Explore our six residences and shortlist the unit that fits your life and budget.</p>
+        <div class="step-line"></div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>Apply Online</h3>
+        <p>Create your tenant account in minutes — no office visit, no printed forms.</p>
+        <div class="step-line"></div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Get Approved</h3>
+        <p>Our leasing team reviews your application and confirms your unit and move-in date.</p>
+        <div class="step-line"></div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <h3>Move In &amp; Manage</h3>
+        <p>Pay rent, request maintenance and track your lease — all from your own portal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CONTACT ════ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-panel">
+      <div class="contact-left">
+        <div class="eyebrow">Get In Touch</div>
+        <h2>Ready to see it for yourself?</h2>
+        <p>Tell us what you're looking for and our leasing team will follow up within 24 hours — or sign in directly if you're already a Meridian tenant.</p>
+
+        <div class="contact-point">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <span>leasing@meridianproperties.co.ke</span>
+        </div>
+        <div class="contact-point">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .3 2 .6 2.9a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.2-1.2a2 2 0 012.1-.5c.9.3 1.9.5 2.9.6a2 2 0 011.8 2.1z"/></svg>
+          <span>+254 700 000 000</span>
+        </div>
+        <div class="contact-point">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>Head Office — Upper Hill, Nairobi</span>
+        </div>
+      </div>
+
+      <div>
+        <form id="contactForm" onsubmit="return false">
+          <div class="crow">
+            <div class="cfld"><label>Full Name *</label><input type="text" id="c-name" placeholder="Jane Wanjiru"/></div>
+            <div class="cfld"><label>Phone *</label><input type="text" id="c-phone" placeholder="07xx xxx xxx"/></div>
+          </div>
+          <div class="cfld"><label>Email</label><input type="email" id="c-email" placeholder="jane@email.com"/></div>
+          <div class="cfld">
+            <label>Property of Interest</label>
+            <select id="c-property">
+              <option value="">Not sure yet</option>
+              <option>Harbor View</option>
+              <option>Metropolitan Place</option>
+              <option>Sunset Plaza</option>
+              <option>Downtown Apartments</option>
+              <option>Riverside Residences</option>
+              <option>Greenwood Towers</option>
+            </select>
+          </div>
+          <div class="cfld"><label>Message</label><textarea id="c-message" rows="3" placeholder="Tell us about your budget, move-in date, or anything else..."></textarea></div>
+          <button type="button" class="csubmit" onclick="submitInquiry()">Send Inquiry →</button>
+        </form>
+
+        <div id="contactSuccess">
+          <div class="cs-ico">✅</div>
+          <h3>Thank you!</h3>
+          <p>Our leasing team will reach out within 24 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <a class="brand" href="#top">
+          <div class="emblem">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2L18 6.5V13.5L10 18L2 13.5V6.5Z" stroke="#0c0f18" stroke-width="1.5"/>
+              <path d="M10 5.5L15 8.5V12.5L10 15.5L5 12.5V8.5Z" fill="#0c0f18" opacity=".35"/>
+            </svg>
+          </div>
+          <div><div class="brand-name">Meridian<br>Properties</div></div>
+        </a>
+        <p class="foot-brand-sub">Professionally managed residences across Nairobi's most considered neighbourhoods.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>Explore</h4>
+          <a href="#properties">Properties</a>
+          <a href="#why">Why Meridian</a>
+          <a href="#how">How It Works</a>
+        </div>
+        <div class="foot-col">
+          <h4>Account</h4>
+          <a href="auth.html">Sign In</a>
+          <a href="auth.html">Create Account</a>
+          <a href="#contact">Contact Leasing</a>
+        </div>
+      </div>
+    </div>
+    <div class="dash-footer">
+      <span>© <span id="yr"></span> <strong>DevMinds</strong> · All rights reserved.</span>
+      <span><a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms of Service</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  function submitInquiry() {
+    const name  = document.getElementById('c-name').value.trim();
+    const phone = document.getElementById('c-phone').value.trim();
+
+    if (!name || !phone) {
+      alert('Please enter your name and phone number.');
+      return;
+    }
+
+    document.getElementById('contactForm').style.display = 'none';
+    document.getElementById('contactSuccess').style.display = 'block';
+
+    setTimeout(() => {
+      document.getElementById('contactForm').style.display = 'block';
+      document.getElementById('contactSuccess').style.display = 'none';
+      ['c-name','c-phone','c-email','c-message'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('c-property').value = '';
+    }, 4000);
+  }
+
+  /* Smooth in-page nav */
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const targetId = link.getAttribute('href');
+      if (targetId.length < 2) return;
+      const t = document.querySelector(targetId);
+      if (!t) return;
+      e.preventDefault();
+      window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
