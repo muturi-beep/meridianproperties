@@ -648,7 +648,7 @@ async function apiFetch(url, options = {}) {
 
   if (res.status === 401) {
     sessionStorage.removeItem('mp_session');
-    window.location.href = 'auth.html';
+    window.location.href = 'index.html';
   }
   return res;
 }
@@ -832,13 +832,17 @@ function renderTable(anim=false) {
   if      (S.tab==='occ') list = list.filter(u=>u.status==='Occupied'||u.status==='New Tenant');
   else if (S.tab==='vac') list = list.filter(u=>u.status==='Vacant'||u.status==='Overdue');
 
-  // Tenant role: only show their own unit(s).
-  // (The backend already scopes /products by role, so this is mostly a
-  // safety net — but harmless to keep for the "within-property" filter view.)
-  if (CURRENT_USER && CURRENT_USER.role === 'tenant') {
-    const tName = `${CURRENT_USER.firstName} ${CURRENT_USER.lastName}`.trim().toLowerCase();
-    list = list.filter(u => (u.tenant||'').toLowerCase().includes(tName) || (u.tenant||'').toLowerCase() === tName);
+  // Maintenance staff: only show units that actually need repair work.
+  // (Property cards/stats above still use the full S.units list, so they
+  // still see accurate occupied/vacant counts across the whole portfolio —
+  // this filter only narrows the itemized unit table below.)
+  if (CURRENT_USER && CURRENT_USER.role === 'maintenance-staff') {
+    list = list.filter(u => u.status === 'Maintenance');
   }
+
+  // Tenants see the full portfolio (occupied vs vacant/available), not just
+  // their own unit — the backend already redacts other tenants' names for
+  // privacy, so no extra client-side filtering is needed here.
 
   // Update header
   const p   = S.selected ? pi(S.selected) : null;
@@ -847,7 +851,7 @@ function renderTable(anim=false) {
   const role = CURRENT_USER ? CURRENT_USER.role : '';
   const SCOPE_LABELS = {
     'maintenance-staff': '🔧 Units Currently Under Maintenance',
-    'tenant':            '🏠 My Unit',
+    'tenant':            '🏠 All Units — Availability Overview',
   };
   const agencyWideLabel = SCOPE_LABELS[role] || '🏢 All Units — Agency Wide';
 
@@ -1355,7 +1359,7 @@ function closeProfModal(e) {
 function handleLogout() {
   if (!confirm('Log out of Meridian Properties?')) return;
   sessionStorage.removeItem('mp_session');
-  window.location.href = 'auth.html';
+  window.location.href = 'index.html';
 }
 
 /* ── Delete account ── */
@@ -1368,7 +1372,7 @@ async function handleDeleteAccount() {
     if (res.ok) {
       alert('Account deleted. You will be redirected to the sign-in page.');
       sessionStorage.removeItem('mp_session');
-      window.location.href = 'auth.html';
+      window.location.href = 'index.html';
     } else {
       const d = await res.json();
       alert(`❌ ${d.message}`);
@@ -1380,13 +1384,16 @@ async function handleDeleteAccount() {
 
 /* ══════════════ ROLE-BASED ACCESS ══════════════ */
 const ROLE_ACCESS = {
+  // Full dashboard access — Overview, Analytics, Tenants, Maintenance, Payments, Documents
   'agency-director':  { pages:['overview','analytics','tenants','maintenance','payments','documents'], canEdit:true,  canAdd:true  },
-  'property-manager': { pages:['overview','analytics','tenants','maintenance'],                        canEdit:true,  canAdd:true  },
-  'finance-officer':  { pages:['overview','analytics','payments'],                                     canEdit:true,  canAdd:false },
-  'maintenance-staff':{ pages:['overview','maintenance'],                                              canEdit:true,  canAdd:false },
-  'leasing-agent':    { pages:['overview','tenants'],                                                  canEdit:true,  canAdd:true  },
-  'tenant':           { pages:['overview'],                                                            canEdit:false, canAdd:false },
-  'auditor':          { pages:['overview','analytics'],                                                canEdit:false, canAdd:false },
+  'property-manager': { pages:['overview','analytics','tenants','maintenance','payments','documents'], canEdit:true,  canAdd:true  },
+  'finance-officer':  { pages:['overview','analytics','tenants','maintenance','payments','documents'], canEdit:false, canAdd:false },
+  'leasing-agent':    { pages:['overview','analytics','tenants','maintenance','payments','documents'], canEdit:true,  canAdd:true  },
+  'auditor':          { pages:['overview','analytics','tenants','maintenance','payments','documents'], canEdit:false, canAdd:false },
+
+  // Restricted, view-only roles
+  'maintenance-staff':{ pages:['overview','maintenance'],                                              canEdit:false, canAdd:false },
+  'tenant':           { pages:['overview','maintenance'],                                              canEdit:false, canAdd:false },
 };
 
 const PAGE_HREFS = {
@@ -1454,8 +1461,12 @@ function applyRoleRestrictions(role) {
       'maintenance-staff':'🔧 Maintenance Staff','leasing-agent':'📋 Leasing Agent',
       'tenant':'🏠 Tenant Portal','auditor':'📊 Auditor — Read Only',
     };
+    const RESTRICTED_ROLES = ['maintenance-staff', 'tenant'];
+    const noteText = RESTRICTED_ROLES.includes(role)
+      ? 'View-only — access limited to permitted sections'
+      : (access.canEdit ? 'Full dashboard access' : 'Full dashboard access — view only');
     banner.style.cssText = `padding:7px 14px;background:${roleColors[role]||'rgba(184,131,74,.12)'};border-bottom:1px solid var(--border);font-size:11.5px;color:var(--t1);display:flex;align-items:center;gap:8px;`;
-    banner.innerHTML = `<span>${roleNames[role]||role}</span><span style="margin-left:auto;font-size:10.5px;color:var(--t2)">Access limited to permitted sections</span>`;
+    banner.innerHTML = `<span>${roleNames[role]||role}</span><span style="margin-left:auto;font-size:10.5px;color:var(--t2)">${noteText}</span>`;
     conn.insertAdjacentElement('afterend', banner);
   }
 }

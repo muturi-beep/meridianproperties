@@ -267,21 +267,32 @@ app.get('/', (req, res) => {
 
 app.get('/products', requireAuth, async (req, res) => {
   try {
-    let query = {};
-
-    if (req.user.role === 'maintenance-staff') {
-      // Maintenance staff only need to see units that actually need work
-      query = { status: 'Maintenance' };
-    } else if (req.user.role === 'tenant') {
-      // A tenant should only see their own unit, not the whole portfolio
+    if (req.user.role === 'tenant') {
+      // Tenants can browse the whole portfolio (to see what's occupied vs
+      // vacant / available), but other tenants' names are redacted for
+      // privacy — only their own unit shows the real tenant name.
       const me = await User.findById(req.user.id);
       if (!me) return res.status(404).json({ message: 'User not found' });
       const fullName = `${me.firstName} ${me.lastName}`.trim();
-      query = { tenant: fullName };
-    }
-    // agency-director, property-manager, leasing-agent, finance-officer, auditor → agency-wide (no filter)
 
-    const units = await Unit.find(query).sort({ createdAt: -1 });
+      const units = await Unit.find().sort({ createdAt: -1 });
+      const redacted = units.map(u => {
+        const obj = u.toObject();
+        if (obj.tenant && obj.tenant !== '—' && obj.tenant !== fullName) {
+          obj.tenant = obj.status === 'Vacant' ? '—' : 'Occupied';
+        }
+        return obj;
+      });
+      return res.json(redacted);
+    }
+
+    // maintenance-staff, leasing-agent, finance-officer, auditor,
+    // agency-director, property-manager all see the full portfolio — the
+    // Overview page needs full occupancy stats for every role. What each
+    // role can actually *do* (which pages they can open, whether they can
+    // add/edit/delete) is restricted separately: in the frontend nav/UI,
+    // and via the write-route permissions defined above.
+    const units = await Unit.find().sort({ createdAt: -1 });
     res.json(units);
   } catch (err) {
     res.status(500).json({ message: err.message });

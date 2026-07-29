@@ -43,11 +43,69 @@
     .ni-ico{width:14px;height:14px;flex-shrink:0;opacity:.65}
     .ni.active .ni-ico{opacity:1}
     .nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:600;border-radius:20px;padding:1px 6px}
-    .sb-foot{padding:13px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .sb-foot{padding:13px 16px;border-top:1px solid var(--border);cursor:pointer;transition:background .15s;position:relative}
+    .sb-foot:hover{background:rgba(255,255,255,.03)}
+    .sb-foot-inner{display:flex;align-items:center;gap:10px}
+    .sb-foot:hover .sav{box-shadow:0 0 0 2px var(--copper)}
+    .sb-foot-chevron{margin-left:auto;font-size:10px;color:var(--t3);transition:transform .2s}
+    .sb-foot:hover .sb-foot-chevron{color:var(--copper-l);transform:translateY(-2px)}
     .sav{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--copper),var(--copper-l));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink);overflow:hidden;flex-shrink:0}
     .sav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
     .sun{font-size:12.5px;font-weight:500;color:var(--t1)}
     .sur{font-size:10px;color:var(--t2);margin-top:1px}
+
+    /* ── User profile drawer (opens upward) ── */
+    .user-drawer{position:absolute;bottom:calc(100% + 8px);left:10px;right:10px;background:var(--ink);border:1px solid var(--border-2);border-radius:var(--r);box-shadow:0 -16px 48px rgba(0,0,0,.5);z-index:200;overflow:hidden;display:none;animation:drawerUp .25s ease both}
+    .user-drawer.open{display:block}
+    @keyframes drawerUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .ud-header{padding:16px 16px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .ud-avatar-wrap{position:relative;flex-shrink:0}
+    .ud-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--copper),var(--copper-l));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--ink);overflow:hidden;border:2px solid var(--copper-dim)}
+    .ud-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+    .ud-info{flex:1;min-width:0}
+    .ud-name{font-size:13.5px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ud-email{font-size:10.5px;color:var(--t2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ud-role-badge{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--copper-dim);color:var(--copper-l);border:1px solid rgba(184,131,74,.2)}
+    .ud-body{padding:8px}
+    .ud-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rs);font-size:12.5px;color:var(--t2);cursor:pointer;transition:all .15s;text-decoration:none;border:none;background:none;width:100%;font-family:'Outfit',sans-serif;text-align:left}
+    .ud-item:hover{background:rgba(255,255,255,.05);color:var(--t1)}
+    .ud-item-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:var(--ink-3)}
+    .ud-item.danger{color:var(--red)}
+    .ud-item.danger:hover{background:var(--red-bg)}
+    .ud-item.danger .ud-item-ico{background:var(--red-bg)}
+    .ud-divider{height:1px;background:var(--border);margin:4px 0}
+
+    /* ── Edit Profile modal ── */
+    .prof-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:500;display:none;align-items:center;justify-content:center}
+    .prof-overlay.open{display:flex}
+    .prof-modal{background:var(--ink-2);border:1px solid var(--border-2);border-radius:var(--r);padding:28px;width:440px;max-width:95vw;box-shadow:0 24px 64px rgba(0,0,0,.5);animation:modalIn .25s ease both}
+    @keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .prof-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .prof-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--white)}
+    .prof-close{background:transparent;border:1px solid var(--border);color:var(--t2);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:'Outfit',sans-serif}
+    .prof-close:hover{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+    .avatar-upload{display:flex;align-items:center;gap:14px;padding:14px;background:var(--ink-3);border-radius:var(--r);margin-bottom:16px;border:1px solid var(--border)}
+    .au-pic{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--copper),var(--copper-l));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--ink);overflow:hidden;flex-shrink:0;border:2px solid var(--copper-dim)}
+    .au-pic img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+    .au-btn{font-size:12px;color:var(--copper-l);cursor:pointer;background:transparent;border:1px solid rgba(184,131,74,.3);border-radius:6px;padding:6px 12px;font-family:'Outfit',sans-serif;transition:all .15s}
+    .au-btn:hover{background:var(--copper-dim)}
+    .au-hint{font-size:10.5px;color:var(--t3);margin-top:3px}
+    #avatarFileInput{display:none}
+    .prow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    .prow.full{grid-template-columns:1fr}
+    .pfld{display:flex;flex-direction:column;gap:4px}
+    .pfld label{font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+    .pfld input,.pfld select{background:var(--ink-3);border:1px solid var(--border);border-radius:var(--rs);padding:9px 11px;font-size:12.5px;color:var(--t1);font-family:'Outfit',sans-serif;outline:none;transition:border-color .2s;appearance:none}
+    .pfld input:focus,.pfld select:focus{border-color:var(--copper)}
+    .pfld input::placeholder{color:var(--t3)}
+    .prof-btns{display:flex;gap:9px;margin-top:14px}
+    .prof-save{flex:1;padding:11px;background:linear-gradient(135deg,var(--copper),var(--copper-l));color:var(--ink);border:none;border-radius:var(--rs);font-size:13px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;transition:opacity .2s}
+    .prof-save:hover{opacity:.9}
+    .prof-cancel{padding:11px 16px;background:transparent;border:1px solid var(--border-2);color:var(--t2);border-radius:var(--rs);font-size:13px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .15s}
+    .prof-cancel:hover{border-color:var(--red);color:var(--red)}
+    .prof-msg{padding:9px 12px;border-radius:var(--rs);font-size:12px;margin-top:10px;display:none}
+    .prof-msg.ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(62,207,142,.2);display:block}
+    .prof-msg.err{background:var(--red-bg);color:var(--red);border:1px solid rgba(240,96,96,.2);display:block}
 
     /* ══ TOPBAR ══ */
     .topbar{background:var(--ink-2);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30}
@@ -253,11 +311,63 @@
         Documents
       </a>
     </nav>
-    <div class="sb-foot">
-      <div class="sav" id="sbAv">??</div>
-      <div><div class="sun" id="sbName">Loading...</div><div class="sur" id="sbRole">—</div></div>
+    <div class="sb-foot" id="sbFoot" onclick="toggleUserDrawer()">
+      <div class="user-drawer" id="userDrawer" onclick="event.stopPropagation()">
+        <div class="ud-header">
+          <div class="ud-avatar-wrap"><div class="ud-avatar" id="drawerAvatar">??</div></div>
+          <div class="ud-info">
+            <div class="ud-name" id="drawerName">Loading...</div>
+            <div class="ud-email" id="drawerEmail">—</div>
+            <div class="ud-role-badge" id="drawerRole">—</div>
+          </div>
+        </div>
+        <div class="ud-body">
+          <button class="ud-item" onclick="openEditProfile()"><div class="ud-item-ico">✏️</div>Edit Profile</button>
+          <div class="ud-divider"></div>
+          <button class="ud-item danger" onclick="handleLogout()"><div class="ud-item-ico">🚪</div>Log Out</button>
+          <button class="ud-item danger" onclick="handleDeleteAccount()"><div class="ud-item-ico">🗑</div>Delete Account</button>
+        </div>
+      </div>
+      <div class="sb-foot-inner">
+        <div class="sav" id="sbAv">??</div>
+        <div><div class="sun" id="sbName">Loading...</div><div class="sur" id="sbRole">—</div></div>
+        <div class="sb-foot-chevron">▲</div>
+      </div>
     </div>
   </aside>
+
+  <!-- ════ EDIT PROFILE MODAL ════ -->
+  <div class="prof-overlay" id="profOverlay" onclick="closeProfModal(event)">
+    <div class="prof-modal" onclick="event.stopPropagation()">
+      <div class="prof-head">
+        <div class="prof-title">Edit Profile</div>
+        <button class="prof-close" onclick="closeProfModal()">✕</button>
+      </div>
+      <div class="avatar-upload">
+        <div class="au-pic" id="profAvatarPreview">??</div>
+        <div>
+          <button class="au-btn" onclick="document.getElementById('avatarFileInput').click()">📷 Change Photo</button>
+          <div class="au-hint">JPG or PNG · Max 2MB</div>
+        </div>
+        <input type="file" id="avatarFileInput" accept="image/*" onchange="handleAvatarChange(event)"/>
+      </div>
+      <div class="prow">
+        <div class="pfld"><label>First Name</label><input type="text" id="p-first" placeholder="James"/></div>
+        <div class="pfld"><label>Last Name</label><input type="text" id="p-last" placeholder="Kariuki"/></div>
+      </div>
+      <div class="prow full">
+        <div class="pfld"><label>Phone Number</label><input type="tel" id="p-phone" placeholder="+254 7xx xxx xxx"/></div>
+      </div>
+      <div class="prow full">
+        <div class="pfld"><label>New Password <span style="color:var(--t3);font-weight:400">(leave blank to keep current)</span></label><input type="password" id="p-password" placeholder="Min. 8 characters"/></div>
+      </div>
+      <div class="prof-btns">
+        <button class="prof-cancel" onclick="closeProfModal()">Cancel</button>
+        <button class="prof-save" onclick="saveProfile()">Save Changes →</button>
+      </div>
+      <div class="prof-msg" id="profMsg"></div>
+    </div>
+  </div>
 
   <!-- ════ MAIN PANEL ════ -->
   <div style="display:flex;flex-direction:column;min-height:100vh">
@@ -347,6 +457,7 @@
                 <option>Pending</option>
                 <option>Overdue</option>
                 <option>Partial</option>
+                <option>Vacant</option>
               </select>
             </div>
             <div class="selw">
@@ -596,7 +707,7 @@ async function apiFetch(url, options = {}) {
 
   if (res.status === 401) {
     sessionStorage.removeItem('mp_session');
-    window.location.href = 'auth.html';
+    window.location.href = 'index.html';
   }
   return res;
 }
@@ -610,7 +721,7 @@ const PROPS_META = {
   'Greenwood Towers':    { hex:'#78c44a', emoji:'🌲' },
 };
 
-const STATUS_PILL = { 'Paid':'p-green','Pending':'p-amber','Overdue':'p-red','Partial':'p-purple' };
+const STATUS_PILL = { 'Paid':'p-green','Pending':'p-amber','Overdue':'p-red','Partial':'p-purple','Vacant':'p-blue' };
 const METHOD_ICO  = { 'M-Pesa':'📱','Bank Transfer':'🏦','Cash':'💵','Cheque':'📄','Card':'💳' };
 
 /* ════ STATE ════ */
@@ -637,22 +748,40 @@ const AV = [
 ];
 const avColor = s => { let h=0; for(let i=0;i<s.length;i++) h=s.charCodeAt(i)+((h<<5)-h); return AV[Math.abs(h)%AV.length]; };
 
-/* ════ DEMO DATA ════ */
-function getDemoPayments() {
-  const now = new Date();
-  const mo  = d => new Date(now.getFullYear(), now.getMonth()-d, 5).toISOString();
-  return [
-    { _id:'p1', tenant:'Alice Kamau',    property:'Harbor View',          unit:'A-102', amount:45000, type:'Rent',    status:'Paid',    method:'M-Pesa',      reference:'QWE1234', date: mo(0) },
-    { _id:'p2', tenant:'Brian Otieno',   property:'Metropolitan Place',   unit:'C-305', amount:85000, type:'Rent',    status:'Paid',    method:'Bank Transfer',reference:'TRF9982', date: mo(0) },
-    { _id:'p3', tenant:'Carol Mwangi',   property:'Sunset Plaza',         unit:'B-201', amount:55000, type:'Rent',    status:'Overdue', method:'M-Pesa',      reference:'',        date: mo(1) },
-    { _id:'p4', tenant:'David Njoroge',  property:'Downtown Apartments',  unit:'D-410', amount:60000, type:'Rent',    status:'Paid',    method:'Cash',        reference:'Receipt 44',date: mo(0) },
-    { _id:'p5', tenant:'Eva Wanjiku',    property:'Riverside Residences', unit:'E-208', amount:70000, type:'Rent',    status:'Pending', method:'M-Pesa',      reference:'',        date: mo(0) },
-    { _id:'p6', tenant:'Frank Hassan',   property:'Greenwood Towers',     unit:'F-601', amount:120000,type:'Rent',    status:'Paid',    method:'Bank Transfer',reference:'TRF0021', date: mo(0) },
-    { _id:'p7', tenant:'Grace Achieng',  property:'Harbor View',          unit:'A-205', amount:45000, type:'Rent',    status:'Paid',    method:'M-Pesa',      reference:'MPE7754', date: mo(1) },
-    { _id:'p8', tenant:'Alice Kamau',    property:'Harbor View',          unit:'A-102', amount:10000, type:'Deposit', status:'Paid',    method:'Cash',        reference:'Deposit', date: mo(2) },
-    { _id:'p9', tenant:'Henry Ouma',     property:'Metropolitan Place',   unit:'C-102', amount:85000, type:'Rent',    status:'Overdue', method:'',            reference:'',        date: mo(1) },
-    { _id:'p10',tenant:'Ian Karanja',    property:'Sunset Plaza',         unit:'B-305', amount:55000, type:'Rent',    status:'Partial', method:'M-Pesa',      reference:'PART221', date: mo(0) },
-  ];
+/* ════ DATA SOURCE TRACKING ════
+   'payments'       → real, logged transactions from the Payments collection
+   'units-snapshot' → no payment transactions exist yet; built live from
+                       Unit data (tenant, property, rent, status) so the
+                       page still shows something meaningful
+   'none'           → couldn't reach the server at all */
+let DATA_SOURCE = 'payments';
+
+/* Turn a live Unit record into a payments-page-shaped row.
+   This is NOT a real transaction — it's a status snapshot derived from
+   the unit's current occupancy, used only when no actual payment has
+   been recorded yet. Every row from this path is flagged _synthetic. */
+function unitsToPaymentRows(units) {
+  return units.map(u => {
+    let status, tenant;
+    if (u.status === 'Vacant') {
+      status = 'Vacant'; tenant = '—';
+    } else if (u.status === 'Overdue') {
+      status = 'Overdue'; tenant = u.tenant || '—';
+    } else if (u.status === 'Maintenance') {
+      return null; // not a billing state — leave off the payments view
+    } else {
+      status = 'Paid'; tenant = u.tenant || '—'; // Occupied / New Tenant, assumed current
+    }
+    return {
+      _id: 'unit_' + u._id,
+      tenant, property: u.property, unit: u.name,
+      amount: Number(u.price) || 0,
+      type: 'Rent (estimated)',
+      status, method: '—', reference: '',
+      date: u.createdAt || new Date().toISOString(),
+      _synthetic: true,
+    };
+  }).filter(Boolean);
 }
 
 /* ════ LOAD TENANT ACCOUNTS FOR DROPDOWN ════ */
@@ -765,24 +894,52 @@ async function submitQuickTenant() {
 
 /* ════ LOAD ════ */
 async function loadAll() {
-  // Load units for reference (optional, for context)
   try {
     const r = await apiFetch(`${API}/payments`);
     if (!r.ok) throw new Error();
-    ALL_PAY = await r.json();
-    document.getElementById('cdot').className = 'cdot live';
-    document.getElementById('ctext').textContent = '✅  Live · MongoDB connected · Payment Records';
-    document.getElementById('syncLbl').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    const data = await r.json();
+
+    if (data.length > 0) {
+      // Real payment transactions exist — use them, exactly as before
+      ALL_PAY = data;
+      DATA_SOURCE = 'payments';
+      document.getElementById('cdot').className = 'cdot live';
+      document.getElementById('ctext').textContent = '✅  Live · MongoDB connected · Payment Records';
+      document.getElementById('syncLbl').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    } else {
+      // The Payments collection exists but has no transactions logged yet.
+      // Rather than showing a blank page, build a live view from real Unit
+      // data (tenant, property, rent, status) so paid/overdue/vacant units
+      // are still visible.
+      await loadUnitsSnapshot();
+    }
   } catch {
-    ALL_PAY = getDemoPayments();
-    document.getElementById('cdot').className = 'cdot dead';
-    document.getElementById('ctext').textContent = '⚠️  Demo data — add /payments route to server.js to enable live payments';
-    document.getElementById('syncLbl').textContent = 'Demo mode';
+    // /payments itself failed (offline, permissions, etc.) — try the same fallback
+    await loadUnitsSnapshot();
   }
   buildMonthFilter();
   renderKPIs();
   renderRevBars();
   applyFilters();
+}
+
+async function loadUnitsSnapshot() {
+  try {
+    const r = await apiFetch(`${API}/products`);
+    if (!r.ok) throw new Error();
+    const units = await r.json();
+    ALL_PAY = unitsToPaymentRows(units);
+    DATA_SOURCE = 'units-snapshot';
+    document.getElementById('cdot').className = 'cdot live';
+    document.getElementById('ctext').textContent = '⚠️  No payment transactions logged yet — showing a live snapshot from unit occupancy data';
+    document.getElementById('syncLbl').textContent = 'Snapshot ' + new Date().toLocaleTimeString();
+  } catch {
+    ALL_PAY = [];
+    DATA_SOURCE = 'none';
+    document.getElementById('cdot').className = 'cdot dead';
+    document.getElementById('ctext').textContent = '❌  Server offline — cannot load payments or units';
+    document.getElementById('syncLbl').textContent = '';
+  }
 }
 
 /* ════ MONTH FILTER ════ */
@@ -923,10 +1080,11 @@ function openModal(id) {
   const pm = PROPS_META[p.property] || { hex:'#7a83a0', emoji:'🏠' };
   const mico = METHOD_ICO[p.method] || '💰';
 
-  document.getElementById('mTitle').textContent   = `${fmtFull(p.amount)} — ${p.tenant||'—'}`;
+  const titlePrefix = p._synthetic ? '📊 Estimated — ' : '';
+  document.getElementById('mTitle').textContent   = `${titlePrefix}${fmtFull(p.amount)} — ${p.tenant||'—'}`;
   document.getElementById('mSub').innerHTML       = `<span class="pill ${STATUS_PILL[p.status]||'p-copper'}">${p.status||'—'}</span>&nbsp; ${pm.emoji} ${p.property||'—'}${p.unit?` · Unit ${p.unit}`:''}`;
-  document.getElementById('mIco').textContent     = p.status==='Paid' ? '✅' : p.status==='Overdue' ? '⚠️' : '⏳';
-  document.getElementById('mIco').style.background= p.status==='Paid' ? 'var(--green-bg)' : p.status==='Overdue' ? 'var(--red-bg)' : 'var(--amber-bg)';
+  document.getElementById('mIco').textContent     = p.status==='Paid' ? '✅' : p.status==='Overdue' ? '⚠️' : p.status==='Vacant' ? '🔑' : '⏳';
+  document.getElementById('mIco').style.background= p.status==='Paid' ? 'var(--green-bg)' : p.status==='Overdue' ? 'var(--red-bg)' : p.status==='Vacant' ? 'var(--blue-bg)' : 'var(--amber-bg)';
   document.getElementById('md-tenant').textContent= p.tenant   || '—';
   document.getElementById('md-unit').textContent  = p.unit     || '—';
   document.getElementById('md-prop').innerHTML    = `<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${pm.hex}"></span>${pm.emoji} ${p.property||'—'}</span>`;
@@ -935,7 +1093,9 @@ function openModal(id) {
   document.getElementById('md-status').innerHTML  = `<span class="pill ${STATUS_PILL[p.status]||'p-copper'}">${p.status||'—'}</span>`;
   document.getElementById('md-method').textContent= `${mico} ${p.method||'—'}`;
   document.getElementById('md-date').textContent  = fmtDate(p.date);
-  document.getElementById('md-ref').textContent   = p.reference || 'No reference provided';
+  document.getElementById('md-ref').textContent   = p._synthetic
+    ? 'Estimated from current unit status — no payment has actually been logged for this unit yet. Use "Record Payment" to add a real transaction.'
+    : (p.reference || 'No reference provided');
   document.getElementById('md-id').textContent    = p._id;
 
   document.getElementById('payOverlay').classList.add('open');
@@ -948,11 +1108,12 @@ function closeModal(e) {
 
 /* ════ DELETE ════ */
 async function deletePayment(id) {
-  if (!confirm('Delete this payment record? This cannot be undone.')) return;
-  if (id.startsWith('p') && id.length <= 3) { // demo
-    ALL_PAY = ALL_PAY.filter(p => p._id !== id);
-    renderKPIs(); renderRevBars(); applyFilters(); return;
+  const p = ALL_PAY.find(x => x._id === id);
+  if (p && p._synthetic) {
+    alert('This row is an estimate based on unit occupancy, not a stored payment record — there\'s nothing to delete. Use "Record Payment" to log a real transaction for this tenant.');
+    return;
   }
+  if (!confirm('Delete this payment record? This cannot be undone.')) return;
   try {
     await apiFetch(`${API}/payments/${id}`, { method:'DELETE' });
     ALL_PAY = ALL_PAY.filter(p => p._id !== id);
@@ -1026,19 +1187,168 @@ function scrollToForm() {
   setTimeout(() => document.getElementById('f-tenant').focus(), 400);
 }
 
-/* ════ SESSION ════ */
-function loadSession() {
+/* ════════════════════════════════════════════
+   SESSION, PROFILE DRAWER & ACCESS
+════════════════════════════════════════════ */
+const ROLE_LABELS = {
+  'agency-director':  '🏢 Agency Director',
+  'property-manager': '🗝 Property Manager',
+  'finance-officer':  '💰 Finance Officer',
+  'maintenance-staff':'🔧 Maintenance Staff',
+  'leasing-agent':    '📋 Leasing Agent',
+  'tenant':           '🏠 Tenant',
+  'auditor':          '📊 Auditor / Viewer',
+};
+
+let CURRENT_USER = null;
+let NEW_AVATAR_B64 = null;
+
+/* Load session from sessionStorage and paint the sidebar */
+function loadUserSession() {
   const raw = sessionStorage.getItem('mp_session');
-  if (!raw) return;
-  const u = JSON.parse(raw);
-  const fullName = `${u.firstName||''} ${u.lastName||''}`.trim() || 'User';
-  const initials = ((u.firstName||'?')[0]+(u.lastName||'?')[0]).toUpperCase();
-  const ROLES = {'agency-director':'🏢 Agency Director','property-manager':'🗝 Property Manager','finance-officer':'💰 Finance Officer','maintenance-staff':'🔧 Maintenance Staff','leasing-agent':'📋 Leasing Agent','tenant':'🏠 Tenant','auditor':'📊 Auditor / Viewer'};
-  const av = document.getElementById('sbAv');
-  if (u.avatar) { av.innerHTML=`<img src="${u.avatar}" alt="${fullName}"/>`; }
-  else { av.textContent = initials; }
+  if (!raw) return; // not logged in
+
+  CURRENT_USER = JSON.parse(raw);
+  paintSidebar(CURRENT_USER);
+}
+
+function paintSidebar(u) {
+  if (!u) return;
+  const fullName  = `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Unknown';
+  const roleLabel = ROLE_LABELS[u.role] || u.role || '—';
+  const initials  = ((u.firstName||'?')[0] + (u.lastName||'?')[0]).toUpperCase();
+
+  const sbAv = document.getElementById('sbAv');
+  if (u.avatar) { sbAv.innerHTML = `<img src="${u.avatar}" alt="${fullName}"/>`; }
+  else { sbAv.textContent = initials; }
   document.getElementById('sbName').textContent = fullName;
-  document.getElementById('sbRole').textContent = ROLES[u.role] || u.role || '—';
+  document.getElementById('sbRole').textContent = roleLabel;
+
+  const drAv = document.getElementById('drawerAvatar');
+  if (u.avatar) { drAv.innerHTML = `<img src="${u.avatar}" alt="${fullName}"/>`; }
+  else { drAv.textContent = initials; }
+  document.getElementById('drawerName').textContent  = fullName;
+  document.getElementById('drawerEmail').textContent = u.email || '—';
+  document.getElementById('drawerRole').textContent  = roleLabel;
+}
+
+function toggleUserDrawer() {
+  document.getElementById('userDrawer').classList.toggle('open');
+}
+
+document.addEventListener('click', e => {
+  const foot   = document.getElementById('sbFoot');
+  const drawer = document.getElementById('userDrawer');
+  if (drawer.classList.contains('open') && !foot.contains(e.target)) {
+    drawer.classList.remove('open');
+  }
+});
+
+function openEditProfile() {
+  document.getElementById('userDrawer').classList.remove('open');
+  if (!CURRENT_USER) return;
+  const u = CURRENT_USER;
+  document.getElementById('p-first').value    = u.firstName || '';
+  document.getElementById('p-last').value     = u.lastName  || '';
+  document.getElementById('p-phone').value    = u.phone     || '';
+  document.getElementById('p-password').value = '';
+  const preview = document.getElementById('profAvatarPreview');
+  const initials = ((u.firstName||'?')[0]+(u.lastName||'?')[0]).toUpperCase();
+  if (u.avatar) { preview.innerHTML = `<img src="${u.avatar}" alt="avatar"/>`; }
+  else { preview.textContent = initials; }
+  NEW_AVATAR_B64 = null;
+  document.getElementById('profMsg').className = 'prof-msg';
+  document.getElementById('profMsg').textContent = '';
+  document.getElementById('profOverlay').classList.add('open');
+}
+
+function handleAvatarChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('Image too large — please choose a file under 2 MB.'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    NEW_AVATAR_B64 = ev.target.result;
+    document.getElementById('profAvatarPreview').innerHTML = `<img src="${NEW_AVATAR_B64}" alt="avatar"/>`;
+    document.getElementById('sbAv').innerHTML = `<img src="${NEW_AVATAR_B64}" alt="avatar"/>`;
+    document.getElementById('drawerAvatar').innerHTML = `<img src="${NEW_AVATAR_B64}" alt="avatar"/>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveProfile() {
+  const firstName = document.getElementById('p-first').value.trim();
+  const lastName  = document.getElementById('p-last').value.trim();
+  const phone     = document.getElementById('p-phone').value.trim();
+  const password  = document.getElementById('p-password').value;
+  const msgEl     = document.getElementById('profMsg');
+
+  if (!firstName || !lastName) {
+    msgEl.textContent = '❌ First and last name are required.';
+    msgEl.className   = 'prof-msg err'; return;
+  }
+
+  const body = { firstName, lastName, phone };
+  if (password) {
+    if (password.length < 8) {
+      msgEl.textContent = '❌ New password must be at least 8 characters.';
+      msgEl.className   = 'prof-msg err'; return;
+    }
+    body.password = password;
+  }
+  if (NEW_AVATAR_B64) body.avatar = NEW_AVATAR_B64;
+
+  try {
+    const res  = await apiFetch(`${API}/auth/users/${CURRENT_USER._id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      CURRENT_USER = { ...CURRENT_USER, ...data.user };
+      sessionStorage.setItem('mp_session', JSON.stringify({ ...CURRENT_USER, loggedIn: true }));
+      paintSidebar(CURRENT_USER);
+      msgEl.textContent = '✅ Profile updated successfully!';
+      msgEl.className   = 'prof-msg ok';
+      setTimeout(() => {
+        document.getElementById('profOverlay').classList.remove('open');
+        msgEl.textContent = ''; msgEl.className = 'prof-msg';
+      }, 1800);
+    } else {
+      msgEl.textContent = `❌ ${data.message}`;
+      msgEl.className   = 'prof-msg err';
+    }
+  } catch {
+    msgEl.textContent = '❌ Cannot reach server.';
+    msgEl.className   = 'prof-msg err';
+  }
+}
+
+function closeProfModal(e) {
+  if (!e || e.target === document.getElementById('profOverlay')) {
+    document.getElementById('profOverlay').classList.remove('open');
+  }
+}
+
+function handleLogout() {
+  if (!confirm('Log out of Meridian Properties?')) return;
+  sessionStorage.removeItem('mp_session');
+  window.location.href = 'index.html';
+}
+
+async function handleDeleteAccount() {
+  if (!CURRENT_USER) return;
+  if (!confirm(`Permanently delete the account for ${CURRENT_USER.firstName} ${CURRENT_USER.lastName}?\n\nThis cannot be undone.`)) return;
+  try {
+    const res = await apiFetch(`${API}/auth/users/${CURRENT_USER._id}`, { method: 'DELETE' });
+    if (res.ok) {
+      alert('Account deleted. You will be redirected to the sign-in page.');
+      sessionStorage.removeItem('mp_session');
+      window.location.href = 'index.html';
+    } else {
+      const d = await res.json();
+      alert(`❌ ${d.message}`);
+    }
+  } catch { alert('❌ Cannot reach server.'); }
 }
 
 /* ════ CLOCK ════ */
@@ -1053,7 +1363,7 @@ document.getElementById('f-date').value = new Date().toISOString().split('T')[0]
 
 /* ════ INIT ════ */
 document.getElementById('yr').textContent = new Date().getFullYear();
-loadSession();
+loadUserSession();
 loadTenants();
 loadAll();
 setInterval(loadAll, 15000);
