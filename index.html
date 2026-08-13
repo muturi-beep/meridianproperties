@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0c0f18"/>
+  <link rel="icon" href="icon-192.png"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
   <title>Meridian Properties — Sign In</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -178,6 +182,23 @@
       <div class="auth-title">Create account</div>
       <div class="auth-sub">All fields marked <span style="color:var(--copper)">*</span> are required.</div>
 
+      <div class="afield">
+        <label>Agency <span class="req">*</span></label>
+        <div class="auth-tab-row" style="margin-bottom:0">
+          <button type="button" class="auth-tab active" id="org-tab-create" onclick="switchOrgMode('create')">Start a new agency</button>
+          <button type="button" class="auth-tab" id="org-tab-join" onclick="switchOrgMode('join')">Join an existing agency</button>
+        </div>
+      </div>
+
+      <div class="afield" id="org-field-create">
+        <label>Agency Name <span class="req">*</span></label>
+        <input type="text" id="s-org-name" placeholder="e.g. Meridian Properties"/>
+      </div>
+      <div class="afield" id="org-field-join" style="display:none">
+        <label>Invite Code <span class="req">*</span></label>
+        <input type="text" id="s-invite-code" placeholder="e.g. 7F3K-9QXZ" style="text-transform:uppercase"/>
+      </div>
+
       <div class="arow">
         <div class="afield"><label>First Name <span class="req">*</span></label><input type="text" id="s-first" placeholder="James"/></div>
         <div class="afield"><label>Last Name <span class="req">*</span></label><input type="text" id="s-last" placeholder="Kariuki"/></div>
@@ -185,7 +206,7 @@
       <div class="afield"><label>Email Address <span class="req">*</span></label><input type="email" id="s-email" placeholder="you@meridian.com"/></div>
       <div class="afield"><label>Phone Number <span class="req">*</span></label><input type="tel" id="s-phone" placeholder="+254 7xx xxx xxx"/></div>
 
-      <div class="afield">
+      <div class="afield" id="org-field-role">
         <label>Role <span class="req">*</span></label>
         <div class="role-select-wrap">
           <select id="s-role" onchange="updateRolePreview('s','signup')">
@@ -203,6 +224,10 @@
           <div class="role-preview-dot" id="s-role-dot"></div>
           <span id="s-role-desc"></span>
         </div>
+      </div>
+      <div class="afield" id="org-field-role-locked" style="display:none">
+        <label>Role</label>
+        <div class="role-preview show"><div class="role-preview-dot" style="background:#d4a46a"></div><span>🏢 Agency Director — you'll own this new agency and can invite your team after signing up.</span></div>
       </div>
 
       <div class="afield">
@@ -229,7 +254,20 @@
   </div>
 
   <script>
-    const API = '';  // relative — same origin as the page itself, works locally and live
+    // Auto-detect the API base URL:
+// - Local dev (opened as file:// by double-clicking, OR served from
+//   localhost/127.0.0.1) -> hit the local dev backend directly.
+// - Deployed anywhere else (production host, Android WebView/Capacitor
+//   loading the live site, etc.) -> call the API on the SAME origin the
+//   page was served from. This avoids ever hard-coding a "localhost"
+//   address that an Android device could never actually reach.
+// If your API is deployed on a DIFFERENT domain than your frontend, replace
+// the line below with your real API URL, e.g. 'https://api.yourdomain.com'.
+const isLocalDev = location.protocol === 'file:'
+  || location.hostname === 'localhost'
+  || location.hostname === '127.0.0.1'
+  || location.hostname === '';
+const API = isLocalDev ? 'http://localhost:3000' : location.origin;
 
     /* ════ ROLE META ════ */
     const ROLES = {
@@ -241,6 +279,19 @@
       'tenant':           { color:'#48c78e', desc:'View your unit details and raise maintenance requests.' },
       'auditor':          { color:'#7a83a0', desc:'Read-only access to reports and dashboards.' },
     };
+
+    /* ════ ORG MODE SWITCH (create vs join agency) ════ */
+    let ORG_MODE = 'create';
+    function switchOrgMode(mode) {
+      ORG_MODE = mode;
+      document.getElementById('org-tab-create').classList.toggle('active', mode === 'create');
+      document.getElementById('org-tab-join').classList.toggle('active', mode === 'join');
+      document.getElementById('org-field-create').style.display = mode === 'create' ? 'flex' : 'none';
+      document.getElementById('org-field-join').style.display   = mode === 'join'   ? 'flex' : 'none';
+      // Creating a new agency always makes you its director — no role picker needed
+      document.getElementById('org-field-role').style.display        = mode === 'join'   ? 'flex' : 'none';
+      document.getElementById('org-field-role-locked').style.display = mode === 'create' ? 'flex' : 'none';
+    }
 
     /* ════ TAB SWITCH ════ */
     function switchTab(tab) {
@@ -311,7 +362,11 @@
 
         if (res.ok) {
           // Save session — contains full user object from MongoDB + JWT for authenticated requests
-          sessionStorage.setItem('mp_session', JSON.stringify({ ...data.user, token: data.token, loggedIn: true }));
+          sessionStorage.setItem('mp_session', JSON.stringify({
+            ...data.user, token: data.token, loggedIn: true,
+            organizationId: data.organization?.id, organizationName: data.organization?.name,
+            inviteCode: data.organization?.inviteCode,
+          }));
           showMsg('login-msg', `✅ Welcome back, ${data.user.firstName}! Redirecting...`, 'ok');
           setTimeout(() => window.location.href = 'dashboard.html', 1200);
         } else {
@@ -333,11 +388,17 @@
       const role     = document.getElementById('s-role').value;
       const password = document.getElementById('s-password').value;
       const confirm  = document.getElementById('s-confirm').value;
+      const orgName    = document.getElementById('s-org-name').value.trim();
+      const inviteCode = document.getElementById('s-invite-code').value.trim();
 
       if (!first || !last)       { showMsg('signup-msg','❌ Please enter your full name.','err'); return; }
       if (!email)                { showMsg('signup-msg','❌ Please enter your email address.','err'); return; }
       if (!phone)                { showMsg('signup-msg','❌ Please enter your phone number.','err'); return; }
-      if (!role)                 { showMsg('signup-msg','❌ Please select your role — it is required.','err'); return; }
+      if (ORG_MODE === 'create' && !orgName) { showMsg('signup-msg','❌ Please enter a name for your agency.','err'); return; }
+      if (ORG_MODE === 'join') {
+        if (!inviteCode) { showMsg('signup-msg','❌ Please enter your agency\'s invite code.','err'); return; }
+        if (!role)        { showMsg('signup-msg','❌ Please select your role — it is required.','err'); return; }
+      }
       if (password.length < 8)  { showMsg('signup-msg','❌ Password must be at least 8 characters.','err'); return; }
       if (password !== confirm)  { showMsg('signup-msg','❌ Passwords do not match.','err'); return; }
 
@@ -347,15 +408,24 @@
         const res  = await fetch(`${API}/auth/register`, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ firstName: first, lastName: last, email, phone, role, password }),
+          body:    JSON.stringify({
+            firstName: first, lastName: last, email, phone, role, password,
+            orgAction: ORG_MODE,
+            organizationName: ORG_MODE === 'create' ? orgName : undefined,
+            inviteCode:       ORG_MODE === 'join'   ? inviteCode : undefined,
+          }),
         });
         const data = await res.json();
 
         if (res.ok) {
-          // Save session immediately so they're logged in — include JWT for authenticated requests
-          sessionStorage.setItem('mp_session', JSON.stringify({ ...data.user, token: data.token, loggedIn: true }));
-          showMsg('signup-msg', `✅ Account created! Welcome, ${first}. Redirecting...`, 'ok');
-          setTimeout(() => window.location.href = 'dashboard.html', 1400);
+          // Save session immediately so they're logged in — include JWT + org info for authenticated requests
+          sessionStorage.setItem('mp_session', JSON.stringify({
+            ...data.user, token: data.token, loggedIn: true,
+            organizationId: data.organization?.id, organizationName: data.organization?.name,
+            inviteCode: data.organization?.inviteCode,
+          }));
+          showMsg('signup-msg', `✅ ${data.message}`, 'ok');
+          setTimeout(() => window.location.href = 'dashboard.html', ORG_MODE === 'create' ? 2400 : 1400);
         } else {
           showMsg('signup-msg', `❌ ${data.message}`, 'err');
           setLoading('signup-btn', false, 'Create Account →');
@@ -376,6 +446,13 @@
     /* ════ AUTO-REDIRECT IF ALREADY LOGGED IN ════ */
     const sess = JSON.parse(sessionStorage.getItem('mp_session') || '{}');
     if (sess.loggedIn) window.location.href = 'dashboard.html';
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

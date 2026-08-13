@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0c0f18"/>
+  <link rel="icon" href="icon-192.png"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
   <title>Meridian Properties — Analytics</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -33,6 +37,9 @@
 
     /* ══════ SIDEBAR ══════ */
     .sidebar{background:var(--ink-2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-toggle{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;border:1px solid var(--border-2);background:var(--ink-3);color:var(--t1);cursor:pointer;font-size:17px;flex-shrink:0;padding:0}
+.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:199}
+.sb-backdrop.open{display:block}
     .sb-brand{padding:22px 20px 16px;border-bottom:1px solid var(--border)}
     .brand-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
     .emblem{width:34px;height:34px;background:linear-gradient(135deg,var(--copper),var(--copper-l));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -261,7 +268,7 @@
 
     /* ══════ RESPONSIVE ══════ */
     @media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr)}.grid-2-1,.grid-1-2{grid-template-columns:1fr}}
-    @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{display:none}.grid-2,.grid-3{grid-template-columns:1fr}}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:fixed;top:0;left:0;transform:translateX(-110%);width:266px;height:100vh;z-index:200;transition:transform .25s ease;box-shadow:0 0 48px rgba(0,0,0,.55)}.sidebar.open{transform:translateX(0)}.sb-toggle{display:flex}.grid-2,.grid-3{grid-template-columns:1fr}}
     @media(max-width:600px){.kpi-row{grid-template-columns:repeat(2,1fr)}.status-grid{grid-template-columns:repeat(3,1fr)}.main{padding:16px}}
   </style>
 </head>
@@ -278,7 +285,7 @@
             <path d="M10 5.5L15 8.5V12.5L10 15.5L5 12.5V8.5Z" fill="#0c0f18" opacity=".35"/>
           </svg>
         </div>
-        <div><div class="brand-name">Meridian<br>Properties</div></div>
+        <div><div class="brand-name" id="sbOrgName">Loading...</div></div>
       </div>
       <div class="brand-sub">Agency Management Portal</div>
     </div>
@@ -340,6 +347,7 @@
       </div>
     </div>
   </aside>
+  <div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
 
   <!-- ════ EDIT PROFILE MODAL ════ -->
   <div class="prof-overlay" id="profOverlay" onclick="closeProfModal(event)">
@@ -379,6 +387,7 @@
 
     <header class="topbar">
       <div class="tb-left">
+        <button class="sb-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
         <a class="tb-back" href="dashboard.html">← Dashboard</a>
         <div>
           <div class="tb-title">Analytics</div>
@@ -561,7 +570,20 @@
 /* ════════════════════════════════════════════
    CONFIG
 ════════════════════════════════════════════ */
-const API = '';  // relative — same origin as the page itself, works locally and live
+// Auto-detect the API base URL:
+// - Local dev (opened as file:// by double-clicking, OR served from
+//   localhost/127.0.0.1) -> hit the local dev backend directly.
+// - Deployed anywhere else (production host, Android WebView/Capacitor
+//   loading the live site, etc.) -> call the API on the SAME origin the
+//   page was served from. This avoids ever hard-coding a "localhost"
+//   address that an Android device could never actually reach.
+// If your API is deployed on a DIFFERENT domain than your frontend, replace
+// the line below with your real API URL, e.g. 'https://api.yourdomain.com'.
+const isLocalDev = location.protocol === 'file:'
+  || location.hostname === 'localhost'
+  || location.hostname === '127.0.0.1'
+  || location.hostname === '';
+const API = isLocalDev ? 'http://localhost:3000' : location.origin;
 
 /* ══════════════ AUTH HELPERS ══════════════ */
 // Reads the JWT saved at login/signup
@@ -972,7 +994,23 @@ function paintSidebar(u) {
   document.getElementById('drawerName').textContent  = fullName;
   document.getElementById('drawerEmail').textContent = u.email || '—';
   document.getElementById('drawerRole').textContent  = roleLabel;
+
+  const orgName = u.organizationName || 'Your Agency';
+  const brandEl = document.getElementById('sbOrgName');
+  if (brandEl) brandEl.innerHTML = orgName.length > 22 ? orgName : orgName.replace(' ', '<br>');
 }
+
+/* Mobile off-canvas sidebar drawer */
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sbBackdrop').classList.toggle('open');
+}
+function closeSidebar() {
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sbBackdrop').classList.remove('open');
+}
+// Auto-close the drawer once a nav link is used (in-page or cross-page)
+document.querySelectorAll('.sb-nav .ni').forEach(a => a.addEventListener('click', closeSidebar));
 
 function toggleUserDrawer() {
   document.getElementById('userDrawer').classList.toggle('open');
@@ -1114,5 +1152,12 @@ loadUserSession();
 loadAll();
 setInterval(loadAll, 10000); // refresh every 10s
 </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

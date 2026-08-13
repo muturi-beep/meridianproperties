@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0c0f18"/>
+  <link rel="icon" href="icon-192.png"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
   <title>Meridian Properties — Live Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -31,6 +35,9 @@
 
     /* ══════════════ SIDEBAR ══════════════ */
     .sidebar{background:var(--ink-2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-toggle{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;border:1px solid var(--border-2);background:var(--ink-3);color:var(--t1);cursor:pointer;font-size:17px;flex-shrink:0;padding:0}
+.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:199}
+.sb-backdrop.open{display:block}
     .sb-brand{padding:24px 20px 18px;border-bottom:1px solid var(--border)}
     .brand-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
     .emblem{width:36px;height:36px;background:linear-gradient(135deg,var(--copper),var(--copper-l));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -308,7 +315,7 @@
 
     @media(max-width:1200px){.pgrid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:1050px){.met-row{grid-template-columns:repeat(2,1fr)}.bgrid{grid-template-columns:1fr}.fpanel{position:static}}
-    @media(max-width:820px){.shell{grid-template-columns:1fr}.sidebar{display:none}.pgrid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:820px){.shell{grid-template-columns:1fr}.sidebar{position:fixed;top:0;left:0;transform:translateX(-110%);width:266px;height:100vh;z-index:200;transition:transform .25s ease;box-shadow:0 0 48px rgba(0,0,0,.55)}.sidebar.open{transform:translateX(0)}.sb-toggle{display:flex}.pgrid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:580px){.pgrid{grid-template-columns:1fr}.frow{grid-template-columns:1fr}.met-row{grid-template-columns:1fr}.main{padding:14px}}
   </style>
 </head>
@@ -325,7 +332,7 @@
             <path d="M10 5.5L15 8.5V12.5L10 15.5L5 12.5V8.5Z" fill="#0c0f18" opacity=".35"/>
           </svg>
         </div>
-        <div><div class="brand-name">Meridian<br>Properties</div></div>
+        <div><div class="brand-name" id="sbOrgName">Loading...</div></div>
       </div>
       <div class="brand-sub">Agency Management Portal</div>
     </div>
@@ -391,6 +398,10 @@
             <div class="ud-item-ico">✏️</div>
             Edit Profile
           </button>
+          <button class="ud-item" id="agencySettingsBtn" onclick="openAgencyModal()" style="display:none">
+            <div class="ud-item-ico">🏢</div>
+            Agency Settings
+          </button>
           <div class="ud-divider"></div>
           <button class="ud-item danger" onclick="handleLogout()">
             <div class="ud-item-ico">🚪</div>
@@ -414,6 +425,7 @@
       </div>
     </div>
   </aside>
+  <div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
 
   <!-- ════════ EDIT PROFILE MODAL ════════ -->
   <div class="prof-overlay" id="profOverlay" onclick="closeProfModal(event)">
@@ -466,12 +478,47 @@
     </div>
   </div>
 
+  <!-- ════════ AGENCY SETTINGS MODAL (management only) ════════ -->
+  <div class="prof-overlay" id="agencyOverlay" onclick="closeAgencyModal(event)">
+    <div class="prof-modal" onclick="event.stopPropagation()">
+      <div class="prof-head">
+        <div class="prof-title">🏢 Agency Settings</div>
+        <button class="prof-close" onclick="closeAgencyModal()">✕</button>
+      </div>
+
+      <div class="prow full">
+        <div class="pfld"><label>Agency Name</label><input type="text" id="ag-name" placeholder="Agency name"/></div>
+      </div>
+      <div class="prow full">
+        <div class="pfld">
+          <label>Invite Code — share with teammates so they can join this agency</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="ag-invite-code" readonly style="flex:1;letter-spacing:.08em;font-weight:600"/>
+            <button type="button" class="au-btn" onclick="copyInviteCode()">📋 Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="prow full">
+        <div class="pfld"><label id="ag-member-count" style="text-transform:none;font-size:11.5px;color:var(--t2);letter-spacing:0"></label></div>
+      </div>
+
+      <div class="prof-btns">
+        <button class="prof-cancel" onclick="regenerateInviteCode()" style="color:var(--red-bg);border-color:rgba(240,96,96,.3);color:var(--red)">↻ New Invite Code</button>
+        <button class="prof-save" onclick="saveAgency()">Save Changes →</button>
+      </div>
+      <div class="prof-msg" id="agencyMsg"></div>
+    </div>
+  </div>
+
   <div style="display:flex;flex-direction:column;min-height:100vh">
 
     <header class="topbar">
-      <div>
-        <div class="tb-title" id="tb-title">Agency Dashboard</div>
-        <div class="tb-sub" id="tb-sub">Meridian Properties · 6 Buildings · Nairobi, KE</div>
+      <div style="display:flex;align-items:center;gap:12px;min-width:0">
+        <button class="sb-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+        <div style="min-width:0">
+          <div class="tb-title" id="tb-title">Agency Dashboard</div>
+          <div class="tb-sub" id="tb-sub">Meridian Properties · 6 Buildings · Nairobi, KE</div>
+        </div>
       </div>
       <div class="tb-r">
         <div class="lc"><div class="ld"></div><span id="clock">--:--:--</span></div>
@@ -627,7 +674,20 @@
 
 <script>
 /* ══════════════ CONFIG ══════════════ */
-const API = '';  // relative — same origin as the page itself, works locally and live
+// Auto-detect the API base URL:
+// - Local dev (opened as file:// by double-clicking, OR served from
+//   localhost/127.0.0.1) -> hit the local dev backend directly.
+// - Deployed anywhere else (production host, Android WebView/Capacitor
+//   loading the live site, etc.) -> call the API on the SAME origin the
+//   page was served from. This avoids ever hard-coding a "localhost"
+//   address that an Android device could never actually reach.
+// If your API is deployed on a DIFFERENT domain than your frontend, replace
+// the line below with your real API URL, e.g. 'https://api.yourdomain.com'.
+const isLocalDev = location.protocol === 'file:'
+  || location.hostname === 'localhost'
+  || location.hostname === '127.0.0.1'
+  || location.hostname === '';
+const API = isLocalDev ? 'http://localhost:3000' : location.origin;
 
 /* ══════════════ AUTH HELPERS ══════════════ */
 // Reads the JWT saved at login/signup
@@ -648,7 +708,7 @@ async function apiFetch(url, options = {}) {
 
   if (res.status === 401) {
     sessionStorage.removeItem('mp_session');
-    window.location.href = 'auth.html';
+    window.location.href = 'index.html';
   }
   return res;
 }
@@ -861,9 +921,10 @@ function renderTable(anim=false) {
     ? `${p.emoji} ${S.selected} — Units`
     : agencyWideLabel;
   document.getElementById('tb-title').textContent         = S.selected ? p.name : 'Agency Dashboard';
+  const orgNameForSub = (CURRENT_USER && CURRENT_USER.organizationName) || 'Your Agency';
   document.getElementById('tb-sub').textContent           = S.selected
-    ? `${p.emoji} ${p.loc} · Meridian Properties`
-    : 'Meridian Properties · 6 Buildings · Nairobi, KE';
+    ? `${p.emoji} ${p.loc} · ${orgNameForSub}`
+    : `${orgNameForSub} · 6 Buildings · Nairobi, KE`;
 
   const ce = document.getElementById('ucnt');
   if (ce.textContent!==String(cnt)){ ce.textContent=cnt; if(anim) flash('ucnt'); }
@@ -1219,9 +1280,17 @@ function paintSidebar(u) {
   document.getElementById('drawerEmail').textContent = u.email || '—';
   document.getElementById('drawerRole').textContent  = roleLabel;
 
-  /* ── Topbar greeting ── */
+  /* ── Org branding (sidebar brand + topbar) ── */
+  const orgName = u.organizationName || 'Your Agency';
+  const brandEl = document.getElementById('sbOrgName');
+  if (brandEl) brandEl.innerHTML = orgName.length > 22 ? orgName : orgName.replace(' ', '<br>');
   document.getElementById('tb-sub').textContent =
-    `Meridian Properties · 6 Buildings · Signed in as ${fullName}`;
+    `${orgName} · 6 Buildings · Signed in as ${fullName}`;
+
+  /* ── Agency Settings is management-only ── */
+  const MANAGEMENT_ROLES = ['agency-director', 'property-manager'];
+  const agBtn = document.getElementById('agencySettingsBtn');
+  if (agBtn) agBtn.style.display = MANAGEMENT_ROLES.includes(u.role) ? 'flex' : 'none';
 
   /* ── Apply role-based restrictions (runs once after session loads) ── */
   if (!window._roleApplied) {
@@ -1232,6 +1301,18 @@ function paintSidebar(u) {
 }
 
 /* ── Toggle drawer open/close ── */
+/* Mobile off-canvas sidebar drawer */
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sbBackdrop').classList.toggle('open');
+}
+function closeSidebar() {
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sbBackdrop').classList.remove('open');
+}
+// Auto-close the drawer once a nav link is used (in-page or cross-page)
+document.querySelectorAll('.sb-nav .ni').forEach(a => a.addEventListener('click', closeSidebar));
+
 function toggleUserDrawer() {
   document.getElementById('userDrawer').classList.toggle('open');
 }
@@ -1355,11 +1436,102 @@ function closeProfModal(e) {
   }
 }
 
+/* ── Agency Settings modal (management only) ── */
+async function openAgencyModal() {
+  toggleUserDrawer();
+  document.getElementById('agencyOverlay').classList.add('open');
+  document.getElementById('agencyMsg').className = 'prof-msg';
+  try {
+    const res  = await apiFetch(`${API}/organizations/me`);
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('ag-name').value = data.name || '';
+      document.getElementById('ag-invite-code').value = data.inviteCode || '';
+      document.getElementById('ag-member-count').textContent = `${data.memberCount || 0} team member${data.memberCount === 1 ? '' : 's'} in this agency`;
+      // Keep the session's cached org name in sync in case it drifted
+      if (CURRENT_USER) { CURRENT_USER.organizationName = data.name; paintSidebar(CURRENT_USER); persistSession(); }
+    }
+  } catch {
+    document.getElementById('agencyMsg').textContent = '❌ Cannot reach server.';
+    document.getElementById('agencyMsg').className   = 'prof-msg err';
+  }
+}
+
+function closeAgencyModal(e) {
+  if (!e || e.target === document.getElementById('agencyOverlay')) {
+    document.getElementById('agencyOverlay').classList.remove('open');
+  }
+}
+
+async function saveAgency() {
+  const name = document.getElementById('ag-name').value.trim();
+  const msgEl = document.getElementById('agencyMsg');
+  if (!name) { msgEl.textContent = '❌ Agency name cannot be empty.'; msgEl.className = 'prof-msg err'; return; }
+  try {
+    const res  = await apiFetch(`${API}/organizations/me`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ name }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      msgEl.textContent = '✅ Agency settings updated!';
+      msgEl.className   = 'prof-msg ok';
+      if (CURRENT_USER) { CURRENT_USER.organizationName = data.name; paintSidebar(CURRENT_USER); persistSession(); }
+    } else {
+      msgEl.textContent = `❌ ${data.message}`;
+      msgEl.className   = 'prof-msg err';
+    }
+  } catch {
+    msgEl.textContent = '❌ Cannot reach server.';
+    msgEl.className   = 'prof-msg err';
+  }
+}
+
+async function regenerateInviteCode() {
+  if (!confirm('Generate a new invite code? The old code will stop working immediately.')) return;
+  const msgEl = document.getElementById('agencyMsg');
+  try {
+    const res  = await apiFetch(`${API}/organizations/me`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ regenerateInviteCode: true }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('ag-invite-code').value = data.inviteCode;
+      msgEl.textContent = '✅ New invite code generated!';
+      msgEl.className   = 'prof-msg ok';
+    } else {
+      msgEl.textContent = `❌ ${data.message}`;
+      msgEl.className   = 'prof-msg err';
+    }
+  } catch {
+    msgEl.textContent = '❌ Cannot reach server.';
+    msgEl.className   = 'prof-msg err';
+  }
+}
+
+function copyInviteCode() {
+  const input = document.getElementById('ag-invite-code');
+  input.select();
+  navigator.clipboard?.writeText(input.value);
+  const msgEl = document.getElementById('agencyMsg');
+  msgEl.textContent = '✅ Invite code copied to clipboard!';
+  msgEl.className   = 'prof-msg ok';
+}
+
+function persistSession() {
+  if (!CURRENT_USER) return;
+  const { token, loggedIn, ...rest } = JSON.parse(sessionStorage.getItem('mp_session') || '{}');
+  sessionStorage.setItem('mp_session', JSON.stringify({ ...rest, ...CURRENT_USER, token, loggedIn }));
+}
+
 /* ── Log out ── */
 function handleLogout() {
-  if (!confirm('Log out of Meridian Properties?')) return;
+  if (!confirm(`Log out of ${CURRENT_USER?.organizationName || 'your agency'}?`)) return;
   sessionStorage.removeItem('mp_session');
-  window.location.href = 'auth.html';
+  window.location.href = 'index.html';
 }
 
 /* ── Delete account ── */
@@ -1372,7 +1544,7 @@ async function handleDeleteAccount() {
     if (res.ok) {
       alert('Account deleted. You will be redirected to the sign-in page.');
       sessionStorage.removeItem('mp_session');
-      window.location.href = 'auth.html';
+      window.location.href = 'index.html';
     } else {
       const d = await res.json();
       alert(`❌ ${d.message}`);
@@ -1480,5 +1652,12 @@ document.getElementById('dash-year').textContent = new Date().getFullYear();
 // Auto-poll every 5 seconds — keeps dashboard live across devices/tabs
 setInterval(fetchUnits, 5000);
 </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
