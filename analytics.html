@@ -574,16 +574,15 @@
 // - Local dev (opened as file:// by double-clicking, OR served from
 //   localhost/127.0.0.1) -> hit the local dev backend directly.
 // - Deployed anywhere else (production host, Android WebView/Capacitor
-//   loading the live site, etc.) -> call the API on the SAME origin the
-//   page was served from. This avoids ever hard-coding a "localhost"
-//   address that an Android device could never actually reach.
-// If your API is deployed on a DIFFERENT domain than your frontend, replace
-// the line below with your real API URL, e.g. 'https://api.yourdomain.com'.
+//   loading the live site, etc.) -> call the deployed backend directly.
+//   Your backend lives on a different domain (Render) than the frontend,
+//   so we point at it explicitly rather than assuming same-origin.
+const PRODUCTION_API_URL = 'https://prophub-b5n6.onrender.com';
 const isLocalDev = location.protocol === 'file:'
   || location.hostname === 'localhost'
   || location.hostname === '127.0.0.1'
   || location.hostname === '';
-const API = isLocalDev ? 'http://localhost:3000' : location.origin;
+const API = isLocalDev ? 'http://localhost:3000' : PRODUCTION_API_URL;
 
 /* ══════════════ AUTH HELPERS ══════════════ */
 // Reads the JWT saved at login/signup
