@@ -567,7 +567,7 @@
           <div class="mfld"><label>Unit Number</label><input type="text" id="e-unit" placeholder="e.g. A-402"/></div>
           <div class="mfld"><label>Floor</label><input type="text" id="e-floor" placeholder="e.g. 4"/></div>
         </div>
-        <div class="mrow full"><div class="mfld"><label>Tenant Name</label><input type="text" id="e-tenant" placeholder="Full name or leave blank if vacant"/></div></div>
+        <div class="mrow full"><div class="mfld"><label>Tenant</label><select id="e-tenant"><option value="">— Vacant / no tenant —</option></select></div></div>
         <div class="mrow">
           <div class="mfld"><label>Monthly Rent (KES)</label><input type="number" id="e-rent" placeholder="85000"/></div>
           <div class="mfld"><label>Status</label><select id="e-status">
@@ -915,7 +915,7 @@ function switchToEdit() {
   document.getElementById('e-prop').value   = u.property || PROPS[0].name;
   document.getElementById('e-unit').value   = u.name     || '';
   document.getElementById('e-floor').value  = u.floor    || '';
-  document.getElementById('e-tenant').value = u.tenant   || '';
+  document.getElementById('e-tenant').value = u.tenantId || '';
   document.getElementById('e-rent').value   = u.price    || '';
   document.getElementById('e-status').value = u.status   || 'Occupied';
   document.getElementById('editMsg').className = 'mfld';
@@ -941,7 +941,7 @@ async function saveEdit() {
   const property = document.getElementById('e-prop').value;
   const name     = document.getElementById('e-unit').value.trim();
   const floor    = document.getElementById('e-floor').value.trim();
-  const tenant   = document.getElementById('e-tenant').value.trim();
+  const tenantId = document.getElementById('e-tenant').value;
   const price    = document.getElementById('e-rent').value.trim();
   const status   = document.getElementById('e-status').value;
   const msg      = document.getElementById('editMsg');
@@ -955,7 +955,7 @@ async function saveEdit() {
     const res = await apiFetch(`${API}/products/${id}`, {
       method:'PUT',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ name, price:Number(price), property, tenant:tenant||'—', floor:floor||'—', status })
+      body: JSON.stringify({ name, price:Number(price), property, tenantId, floor:floor||'—', status })
     });
     const data = await res.json();
     if (res.ok) {
@@ -1175,9 +1175,33 @@ async function handleDeleteAccount() {
   setTimeout(tick,1000);
 })();
 
+/* ════ TENANT DIRECTORY ════
+   Loads every tenant-role account in this org so a unit can be assigned
+   to a real account (tenantId) instead of a typed free-text name. */
+async function loadOrgTenants() {
+  try {
+    const r = await apiFetch(`${API}/auth/users`);
+    if (!r.ok) return; // non-management roles can't call this — dropdown just stays empty
+    const users = await r.json();
+    const tenantUsers = users.filter(u => u.role === 'tenant');
+    const options = tenantUsers
+      .map(t => `<option value="${t._id}">${t.firstName} ${t.lastName}</option>`)
+      .join('');
+    const sel = document.getElementById('e-tenant');
+    if (sel) {
+      const current = sel.value;
+      sel.innerHTML = '<option value="">— Vacant / no tenant —</option>' + options;
+      if (current) sel.value = current;
+    }
+  } catch {
+    // Silent — dropdown just falls back to "Vacant" only.
+  }
+}
+
 /* ════ INIT ════ */
 document.getElementById('yr').textContent = new Date().getFullYear();
 loadUserSession();
+loadOrgTenants();
 loadTenants();
 setInterval(loadTenants, 10000);
 </script>

@@ -587,7 +587,7 @@
             </div>
             <div class="fld">
               <label>Assigned To</label>
-              <input type="text" id="f-assign" placeholder="Staff name"/>
+              <select id="f-assign"><option value="">— Unassigned —</option></select>
             </div>
           </div>
 
@@ -632,7 +632,7 @@
           <div class="m-field"><div class="m-field-lbl">Category</div><div class="m-field-val" id="md-cat">—</div></div>
           <div class="m-field"><div class="m-field-lbl">Priority</div><div class="m-field-val" id="md-priority">—</div></div>
           <div class="m-field"><div class="m-field-lbl">Status</div><div class="m-field-val" id="md-status">—</div></div>
-          <div class="m-field"><div class="m-field-lbl">Assigned To</div><div class="m-field-val" id="md-assign">—</div></div>
+          <div class="m-field"><div class="m-field-lbl">Assigned To</div><select class="m-field-val" id="md-assign" onchange="reassignStaff(this.value)" onclick="event.stopPropagation()" style="width:100%"><option value="">— Unassigned —</option></select></div>
           <div class="m-field"><div class="m-field-lbl">Created</div><div class="m-field-val" id="md-date">—</div></div>
           <div class="m-field"><div class="m-field-lbl">Order ID</div><div class="m-field-val" id="md-id" style="font-size:10.5px;color:var(--t2);font-family:monospace">—</div></div>
         </div>
@@ -888,7 +888,7 @@ function openModal(id) {
   document.getElementById('md-cat').textContent   = cleanCat(o.category) || '—';
   document.getElementById('md-priority').innerHTML= `<span class="pill ${PRIORITY_PILL[o.priority]||'p-blue'}">${o.priority||'—'}</span>`;
   document.getElementById('md-status').innerHTML  = `<span class="pill ${STATUS_PILL[o.status]||'p-copper'}">${o.status||'—'}</span>`;
-  document.getElementById('md-assign').textContent= o.assignedTo  || 'Unassigned';
+  document.getElementById('md-assign').value = o.assignedToId || '';
   document.getElementById('md-date').textContent  = fmtDate(o.createdAt);
   document.getElementById('md-id').textContent    = o._id;
   document.getElementById('md-desc').textContent  = o.description || 'No description provided.';
@@ -907,6 +907,59 @@ function openModal(id) {
 function closeModal(e) {
   if (!e || e.target === document.getElementById('woOverlay'))
     document.getElementById('woOverlay').classList.remove('open');
+}
+
+/* ════ STAFF DIRECTORY ════
+   Loads every maintenance-staff account in this org so work orders can be
+   assigned to a real account (assignedToId) instead of a typed free-text
+   name. Populates both the create form and the work-order detail modal. */
+async function loadOrgStaff() {
+  try {
+    const r = await apiFetch(`${API}/auth/users`);
+    if (!r.ok) return; // non-management roles can't call this — dropdowns just stay "Unassigned"
+    const users = await r.json();
+    const staff = users.filter(u => u.role === 'maintenance-staff');
+    const options = staff
+      .map(s => `<option value="${s._id}">${s.firstName} ${s.lastName}</option>`)
+      .join('');
+
+    ['f-assign', 'md-assign'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '<option value="">— Unassigned —</option>' + options;
+      if (current) sel.value = current;
+    });
+  } catch {
+    // Silent — dropdowns just fall back to "Unassigned" only.
+  }
+}
+
+/* ════ REASSIGN STAFF (from the work-order detail modal) ════ */
+async function reassignStaff(assignedToId) {
+  if (!CURRENT_ID) return;
+  const o = ALL_ORDERS.find(x => x._id === CURRENT_ID);
+  if (!o) return;
+
+  if (CURRENT_ID.startsWith('demo')) {
+    o.assignedToId = assignedToId;
+    applyFilters();
+    return;
+  }
+
+  try {
+    const res = await apiFetch(`${API}/maintenance/${CURRENT_ID}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...o, assignedToId })
+    });
+    if (res.ok) {
+      await loadOrders();
+      openModal(CURRENT_ID);
+    }
+  } catch {
+    // Offline — leave as-is; next successful loadOrders() will resync.
+  }
 }
 
 /* ════ UPDATE STATUS ════ */
@@ -978,7 +1031,7 @@ async function submitOrder() {
   const property = document.getElementById('f-prop').value;
   const unit     = document.getElementById('f-unit').value.trim();
   const priority = document.getElementById('f-priority').value;
-  const assignTo = document.getElementById('f-assign').value.trim();
+  const assignedToId = document.getElementById('f-assign').value;
   const desc     = document.getElementById('f-desc').value.trim();
   const msg      = document.getElementById('fMsg');
   const btn      = document.getElementById('submitBtn');
@@ -992,7 +1045,7 @@ async function submitOrder() {
 
   const payload = {
     title, category, property, unit, priority,
-    assignedTo: assignTo || '',
+    assignedToId,
     description: desc,
     status: 'Open',
     createdAt: new Date().toISOString()
@@ -1308,6 +1361,7 @@ function applyRoleRestrictions(role) {
 /* ════ INIT ════ */
 document.getElementById('yr').textContent = new Date().getFullYear();
 loadUserSession();
+loadOrgStaff();
 loadOrders();
 setInterval(loadOrders, 15000);
 </script>

@@ -600,7 +600,7 @@
             <div class="fld"><label>Floor</label><input type="text" id="f-floor" placeholder="e.g. 4"/></div>
           </div>
           <div class="frow full">
-            <div class="fld"><label>Tenant Name</label><input type="text" id="f-tenant" placeholder="Leave blank if vacant"/></div>
+            <div class="fld"><label>Tenant</label><select id="f-tenant"><option value="">— Vacant / no tenant —</option></select></div>
           </div>
           <div class="frow">
             <div class="fld"><label>Monthly Rent (KES)</label><input type="number" id="f-rent" placeholder="85000"/></div>
@@ -653,7 +653,7 @@
       <div class="mfld"><label>Floor</label><input type="text" id="m-floor" placeholder="e.g. 4"/></div>
     </div>
     <div class="mrow full">
-      <div class="mfld"><label>Tenant Name</label><input type="text" id="m-tenant" placeholder="Tenant name"/></div>
+      <div class="mfld"><label>Tenant</label><select id="m-tenant"><option value="">— Vacant / no tenant —</option></select></div>
     </div>
     <div class="mrow">
       <div class="mfld"><label>Monthly Rent (KES)</label><input type="number" id="m-rent" placeholder="85000"/></div>
@@ -1023,12 +1023,41 @@ function resetTabs() {
   ['all','occ','vac'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('active', t === S.tab));
 }
 
+/* ══════════════ TENANT DIRECTORY ══════════════
+   Loads every tenant-role account in this organization so units can be
+   assigned to a real account (via tenantId) instead of typed free text.
+   Populates both the "Add Unit" form and the edit modal's dropdowns. */
+let ORG_TENANTS = [];
+
+async function loadOrgTenants() {
+  try {
+    const r = await apiFetch(`${API}/auth/users`);
+    if (!r.ok) return; // e.g. non-management roles can't call this — fine, dropdown just stays empty
+    const users = await r.json();
+    ORG_TENANTS = users.filter(u => u.role === 'tenant');
+
+    const options = ORG_TENANTS
+      .map(t => `<option value="${t._id}">${t.firstName} ${t.lastName}</option>`)
+      .join('');
+
+    ['f-tenant', 'm-tenant'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '<option value="">— Vacant / no tenant —</option>' + options;
+      if (current) sel.value = current;
+    });
+  } catch {
+    // Silent — dropdown just falls back to "Vacant" only, no fatal error for the page.
+  }
+}
+
 /* ══════════════ ADD UNIT ══════════════ */
 async function addUnit() {
   const property = document.getElementById('f-prop').value;
   const unit     = document.getElementById('f-unit').value.trim();
   const floor    = document.getElementById('f-floor').value.trim();
-  const tenant   = document.getElementById('f-tenant').value.trim();
+  const tenantId = document.getElementById('f-tenant').value;
   const rent     = document.getElementById('f-rent').value.trim();
   const status   = document.getElementById('f-status').value;
   const msg      = document.getElementById('fmsg');
@@ -1044,7 +1073,7 @@ async function addUnit() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: unit, price: Number(rent),
-        property, tenant: tenant||'—', floor: floor||'—', status
+        property, tenantId, floor: floor||'—', status
       })
     });
     const data = await res.json();
@@ -1082,7 +1111,7 @@ function openEdit(unit) {
   document.getElementById('m-prop').value   = unit.property || PROPS[0].name;
   document.getElementById('m-unit').value   = unit.name     || '';
   document.getElementById('m-floor').value  = unit.floor    || '';
-  document.getElementById('m-tenant').value = unit.tenant   || '';
+  document.getElementById('m-tenant').value = unit.tenantId || '';
   document.getElementById('m-rent').value   = unit.price    || '';
   document.getElementById('m-status').value = unit.status   || 'Occupied';
   document.getElementById('editOverlay').classList.add('open');
@@ -1098,7 +1127,7 @@ async function saveEdit() {
   const property = document.getElementById('m-prop').value;
   const unit     = document.getElementById('m-unit').value.trim();
   const floor    = document.getElementById('m-floor').value.trim();
-  const tenant   = document.getElementById('m-tenant').value.trim();
+  const tenantId = document.getElementById('m-tenant').value;
   const rent     = document.getElementById('m-rent').value.trim();
   const status   = document.getElementById('m-status').value;
 
@@ -1110,7 +1139,7 @@ async function saveEdit() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: unit, price: Number(rent),
-        property, tenant: tenant||'—', floor: floor||'—', status
+        property, tenantId, floor: floor||'—', status
       })
     });
 
@@ -1645,6 +1674,7 @@ function applyRoleRestrictions(role) {
 /* ══════════════ INIT ══════════════ */
 loadUserSession();        // ← was missing — now called first so user is painted immediately
 syncFormIndicator();
+loadOrgTenants();         // populate the tenant-assignment dropdowns
 fetchUnits();
 document.getElementById('dash-year').textContent = new Date().getFullYear();
 

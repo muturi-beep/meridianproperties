@@ -81,6 +81,11 @@ const unitSchema = new mongoose.Schema({
   price:     { type: Number, required: true },
   property:  { type: String, default: '' },
   tenant:    { type: String, default: '—' },
+  // Links this unit to a real tenant account (User with role 'tenant') in
+  // the same organization, instead of relying only on the free-text
+  // `tenant` name above matching. Optional — null means no linked account
+  // (e.g. tenant hasn't signed up yet, or the unit is vacant).
+  tenantId:  { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   floor:     { type: String, default: '—' },
   status:    { type: String, default: 'Vacant' },
   createdAt: { type: Date,   default: Date.now },
@@ -452,7 +457,12 @@ app.get('/products', requireAuth, async (req, res) => {
       const units = await Unit.find(orgScope(req)).sort({ createdAt: -1 });
       const redacted = units.map(u => {
         const obj = u.toObject();
-        if (obj.tenant && obj.tenant !== '—' && obj.tenant !== fullName) {
+        // Prefer the reliable tenantId link; fall back to name-matching
+        // for older units that were assigned before tenantId existed.
+        const isMine = obj.tenantId
+          ? String(obj.tenantId) === String(me._id)
+          : (obj.tenant && obj.tenant === fullName);
+        if (obj.tenant && obj.tenant !== '—' && !isMine) {
           obj.tenant = obj.status === 'Vacant' ? '—' : 'Occupied';
         }
         return obj;
@@ -467,35 +477,68 @@ app.get('/products', requireAuth, async (req, res) => {
   }
 });
 
+// Resolves req.body.tenantId (if present) to a real User in the caller's
+// organization, and returns the fields that should be written to the Unit.
+// - tenantId is a non-empty string  -> look up that user, auto-fill
+//   `tenant` from their name, set `tenantId`. Throws if not found or not
+//   in this org, so a bad id can't silently no-op.
+// - tenantId is '', null, or absent -> leave tenantId untouched by this
+//   helper (existing manual `tenant` text flow keeps working as before).
+async function resolveTenantAssignment(req) {
+  const { tenantId } = req.body;
+  if (tenantId === undefined) return {}; // field not sent — don't touch it
+  if (!tenantId) return { tenantId: null }; // explicitly cleared -> vacant
+
+  const tenantUser = await User.findOne(orgScope(req, { _id: tenantId }));
+  if (!tenantUser) {
+    const err = new Error('Selected tenant account was not found in your organization.');
+    err.status = 400;
+    throw err;
+  }
+  return {
+    tenantId: tenantUser._id,
+    tenant: `${tenantUser.firstName} ${tenantUser.lastName}`.trim(),
+  };
+}
+
 app.post('/products', requireAuth, requireRole(...UNIT_WRITE), async (req, res) => {
   try {
+    const assignment = await resolveTenantAssignment(req);
     const unit = new Unit({
       organization: req.user.organizationId,
       name:     req.body.name,
       price:    req.body.price,
       property: req.body.property || '',
-      tenant:   req.body.tenant   || '—',
+      tenant:   assignment.tenant || req.body.tenant || '—',
+      tenantId: 'tenantId' in assignment ? assignment.tenantId : null,
       floor:    req.body.floor    || '—',
       status:   req.body.status   || 'Vacant',
     });
     const saved = await unit.save();
     res.status(201).json(saved);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.status || 500).json({ message: err.message });
   }
 });
 
 app.put('/products/:id', requireAuth, requireRole(...UNIT_WRITE), async (req, res) => {
   try {
+    const assignment = await resolveTenantAssignment(req);
+    const updateData = {
+      name: req.body.name, price: req.body.price, property: req.body.property,
+      tenant: assignment.tenant || req.body.tenant, floor: req.body.floor, status: req.body.status,
+    };
+    if ('tenantId' in assignment) updateData.tenantId = assignment.tenantId;
+
     const updated = await Unit.findOneAndUpdate(
       orgScope(req, { _id: req.params.id }),
-      { name: req.body.name, price: req.body.price, property: req.body.property, tenant: req.body.tenant, floor: req.body.floor, status: req.body.status },
+      updateData,
       { new: true }
     );
     if (!updated) return res.status(404).json({ message: 'Unit not found' });
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.status || 500).json({ message: err.message });
   }
 });
 
@@ -519,6 +562,10 @@ const maintenanceSchema = new mongoose.Schema({
   priority:    { type: String, default: 'Medium' },
   status:      { type: String, default: 'Open' },
   assignedTo:  { type: String, default: '' },
+  // Links this work order to a real maintenance-staff account, instead of
+  // relying only on the free-text `assignedTo` name matching. Optional —
+  // null means unassigned or assigned to someone without an account yet.
+  assignedToId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   description: { type: String, default: '' },
   createdAt:   { type: Date,   default: Date.now },
 });
@@ -534,8 +581,28 @@ app.get('/maintenance', requireAuth, async (req, res) => {
   }
 });
 
+// Resolves req.body.assignedToId (if present) to a real User in the
+// caller's organization, mirroring resolveTenantAssignment() for units.
+async function resolveStaffAssignment(req) {
+  const { assignedToId } = req.body;
+  if (assignedToId === undefined) return {}; // field not sent — don't touch it
+  if (!assignedToId) return { assignedToId: null }; // explicitly cleared -> unassigned
+
+  const staffUser = await User.findOne(orgScope(req, { _id: assignedToId }));
+  if (!staffUser) {
+    const err = new Error('Selected staff account was not found in your organization.');
+    err.status = 400;
+    throw err;
+  }
+  return {
+    assignedToId: staffUser._id,
+    assignedTo: `${staffUser.firstName} ${staffUser.lastName}`.trim(),
+  };
+}
+
 app.post('/maintenance', requireAuth, async (req, res) => {
   try {
+    const assignment = await resolveStaffAssignment(req);
     const order = new Maintenance({
       organization: req.user.organizationId,
       title:       req.body.title,
@@ -544,36 +611,41 @@ app.post('/maintenance', requireAuth, async (req, res) => {
       unit:        req.body.unit        || '',
       priority:    req.body.priority    || 'Medium',
       status:      req.body.status      || 'Open',
-      assignedTo:  req.body.assignedTo  || '',
+      assignedTo:  assignment.assignedTo || req.body.assignedTo || '',
+      assignedToId: 'assignedToId' in assignment ? assignment.assignedToId : null,
       description: req.body.description || '',
     });
     const saved = await order.save();
     res.status(201).json(saved);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.status || 500).json({ message: err.message });
   }
 });
 
 app.put('/maintenance/:id', requireAuth, requireRole(...MAINT_WRITE), async (req, res) => {
   try {
+    const assignment = await resolveStaffAssignment(req);
+    const updateData = {
+      title:       req.body.title,
+      category:    req.body.category,
+      property:    req.body.property,
+      unit:        req.body.unit,
+      priority:    req.body.priority,
+      status:      req.body.status,
+      assignedTo:  assignment.assignedTo || req.body.assignedTo,
+      description: req.body.description,
+    };
+    if ('assignedToId' in assignment) updateData.assignedToId = assignment.assignedToId;
+
     const updated = await Maintenance.findOneAndUpdate(
       orgScope(req, { _id: req.params.id }),
-      {
-        title:       req.body.title,
-        category:    req.body.category,
-        property:    req.body.property,
-        unit:        req.body.unit,
-        priority:    req.body.priority,
-        status:      req.body.status,
-        assignedTo:  req.body.assignedTo,
-        description: req.body.description,
-      },
+      updateData,
       { new: true }
     );
     if (!updated) return res.status(404).json({ message: 'Work order not found' });
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.status || 500).json({ message: err.message });
   }
 });
 
