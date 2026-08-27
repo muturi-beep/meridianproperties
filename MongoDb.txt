@@ -1,4 +1,0 @@
-Project Name: Manchester
-Cluster Name: Solo
-Username: muturisolomon2597_db_user
-Password: knYcYqJd0Oo3zlfJ

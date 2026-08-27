@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const bcrypt   = require('bcryptjs');
 const jwt      = require('jsonwebtoken');
 const crypto   = require('crypto');
+const path     = require('path');
 
 const app = express();
 
@@ -21,6 +22,12 @@ const allowedOrigins = process.env.ALLOWED_ORIGINS
   : '*';
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
+
+// Serve the static frontend (index.html, dashboard.html, etc.) from /public.
+// This must come before the API routes' 404 fallback below, but placing it
+// here is fine since none of the HTML filenames collide with API paths
+// like /auth/..., /products, /maintenance, /payments, /organizations.
+app.use(express.static(path.join(__dirname, 'public')));
 
 const JWT_SECRET  = process.env.JWT_SECRET;
 const JWT_EXPIRES = '7d';
@@ -429,7 +436,9 @@ app.put('/organizations/me', requireAuth, requireRole(...MANAGEMENT), async (req
    UNIT ROUTES  (organization-scoped)
 ══════════════════════════════════════════════════════ */
 
-app.get('/', (req, res) => {
+// Moved off '/' so the static frontend (index.html) can be served at the
+// site root instead. The API health check now lives at /api/health.
+app.get('/api/health', (req, res) => {
   res.json({ message: '✅ Multi-tenant Properties API running!' });
 });
 
