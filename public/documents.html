@@ -485,7 +485,7 @@ async function apiFetch(url, options = {}) {
   const res = await fetch(url, { ...options, headers });
   if (res.status === 401) {
     sessionStorage.removeItem('mp_session');
-    window.location.href = 'index.html';
+    window.location.href = 'auth.html';
   }
   return res;
 }
@@ -912,7 +912,7 @@ let NEW_AVATAR_B64 = null;
 
 function loadUserSession() {
   const raw = sessionStorage.getItem('mp_session');
-  if (!raw) { window.location.href = 'index.html'; return false; }
+  if (!raw) { window.location.href = 'auth.html'; return false; }
 
   CURRENT_USER = JSON.parse(raw);
 
@@ -1062,7 +1062,7 @@ function closeProfModal(e) {
 function handleLogout() {
   if (!confirm('Log out of Meridian Properties?')) return;
   sessionStorage.removeItem('mp_session');
-  window.location.href = 'index.html';
+  window.location.href = 'auth.html';
 }
 
 async function handleDeleteAccount() {
@@ -1073,7 +1073,7 @@ async function handleDeleteAccount() {
     if (res.ok) {
       alert('Account deleted. You will be redirected to the sign-in page.');
       sessionStorage.removeItem('mp_session');
-      window.location.href = 'index.html';
+      window.location.href = 'auth.html';
     } else {
       const d = await res.json();
       alert(`❌ ${d.message}`);
